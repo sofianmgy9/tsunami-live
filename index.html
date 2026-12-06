@@ -14,48 +14,53 @@ canvas{display:block}
 /* tout le HUD est dessiné en 1080x1920 puis mis à l'échelle */
 #hud{position:fixed;left:50%;top:50%;width:1080px;height:1920px;transform-origin:center;pointer-events:none}
 .ombre{text-shadow:0 4px 0 #000,0 0 18px rgba(0,0,0,.8)}
-#haut{position:absolute;top:70px;left:0;right:0;text-align:center}
-#titre{font-size:62px;font-weight:900;letter-spacing:2px}
-#dist{display:inline-block;margin-top:14px;font-size:92px;font-weight:900;padding:6px 44px;border-radius:30px;background:rgba(0,40,70,.75);border:6px solid var(--bleu)}
-#dist.danger{border-color:var(--rouge);background:rgba(120,0,20,.8);animation:clign .5s infinite alternate}
-@keyframes clign{to{transform:scale(1.06)}}
-#regles{position:absolute;bottom:200px;left:40px;right:40px;display:flex;flex-direction:column;gap:16px}
-.regle{font-size:44px;font-weight:900;padding:14px 26px;border-radius:28px;display:flex;align-items:center;gap:22px;animation:pulse 1.6s infinite}
-.regle .ic{font-size:58px}
-.regle small{display:block;font-size:28px;opacity:.9}
-#rAbo{background:linear-gradient(90deg,#ff2d6f,#ff7a3d);border:6px solid #fff}
-#rCad{background:linear-gradient(90deg,#ffb800,#ffe066);color:#2a1600;border:6px solid #fff;animation-delay:.8s}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
-#digue{position:absolute;top:330px;left:40px;width:620px;padding:18px 24px;border-radius:24px;background:rgba(0,0,0,.6)}
-#digue .lab{font-size:40px;font-weight:900}
-.barre{margin-top:10px;height:36px;border-radius:18px;background:#222;overflow:hidden;border:3px solid #fff}
+/* zone sûre TikTok : sous la barre du haut (≈200 px), au-dessus du chat (≈1200 px) */
+#haut{position:absolute;top:200px;left:0;right:0;text-align:center}
+#dist{display:inline-flex;align-items:baseline;gap:18px;font-size:104px;font-weight:900;line-height:1;padding:10px 50px 14px;border-radius:40px;background:rgba(0,40,70,.78);border:7px solid var(--bleu);box-shadow:0 0 40px rgba(42,212,255,.45)}
+#dist small{font-size:40px;opacity:.9}
+#dist.danger{border-color:#fff;background:rgba(200,0,30,.9);box-shadow:0 0 70px rgba(255,0,40,.9);animation:clign .35s infinite alternate}
+@keyframes clign{to{transform:scale(1.07)}}
+#cartes{position:absolute;top:350px;left:30px;right:30px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.carte{padding:16px 18px 18px;border-radius:28px;background:rgba(5,15,30,.6);border:5px solid rgba(255,255,255,.85);min-height:160px}
+.carte h3{font-size:30px;font-weight:900;letter-spacing:.5px;white-space:nowrap}
+.carte .gros{font-size:52px;font-weight:900;line-height:1.05;margin-top:4px;white-space:nowrap}
+.carte .petit{font-size:26px;font-weight:700;opacity:.9;margin-top:6px;white-space:nowrap}
+#cAbo{border-color:#ff4d8a;background:linear-gradient(160deg,rgba(255,45,111,.85),rgba(255,122,61,.8))}
+#cDigue{border-color:#ffd9a8}
+#cTop{border-color:var(--or);background:rgba(50,30,0,.78)}
+#cTop h3{color:var(--or)}
+#top{margin-top:6px}
+#top li{list-style:none;font-size:29px;font-weight:900;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barre{margin-top:10px;height:30px;border-radius:15px;background:rgba(0,0,0,.55);overflow:hidden;border:3px solid #fff}
 .barre i{display:block;height:100%;width:0;transition:width .6s}
 #bDigue i{background:linear-gradient(90deg,#c9a06a,#ffe0a8)}
-#sauveurs{position:absolute;top:330px;right:40px;width:340px;padding:18px 22px;border-radius:24px;background:rgba(40,25,0,.7);border:4px solid var(--or)}
-#sauveurs h3{font-size:38px;color:var(--or)}
-#sauveurs li{list-style:none;font-size:32px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#likes{position:absolute;bottom:50px;left:40px;right:40px;padding:16px 24px;border-radius:24px;background:rgba(0,0,0,.6)}
-#likes .lab{font-size:36px;font-weight:900}
+#bAbo i{background:linear-gradient(90deg,#fff,#ffe36a)}
+#likes{position:absolute;top:540px;left:30px;right:30px;padding:10px 24px 14px;border-radius:28px;background:rgba(60,0,20,.72);border:5px solid #ff6b8b}
+#likes .lab{font-size:36px;font-weight:900;white-space:nowrap}
+#bLikes{height:26px}
 #bLikes i{background:linear-gradient(90deg,#ff3b5c,#ff9bb0)}
-#fil{position:absolute;bottom:470px;left:40px;width:700px;display:flex;flex-direction:column;gap:12px}
-.msg{font-size:34px;font-weight:700;padding:12px 20px;border-radius:20px;background:rgba(0,0,0,.65);animation:entre .4s;max-width:700px}
-.msg b{color:var(--bleu)}
-@keyframes entre{from{opacity:0;transform:translateX(-60px)}}
-#pop{position:absolute;bottom:225px;left:0;right:0;text-align:center}
-.pop{display:inline-block;padding:30px 50px;border-radius:40px;font-weight:900;animation:boum .5s cubic-bezier(.2,1.6,.4,1)}
-.pop .nom{font-size:78px;display:block;max-width:980px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pop .act{font-size:50px;display:block;margin-top:6px}
-.pop.abo{background:linear-gradient(135deg,#ff2d6f,#ff7a3d);border:8px solid #fff}
-.pop.cad{background:linear-gradient(135deg,#ffb800,#fff1a8);color:#2a1600;border:8px solid #fff}
-.pop.mega{background:linear-gradient(135deg,#ff00c8,#ffd84a,#2ad4ff);color:#fff;border:10px solid #fff;transform:scale(1.15)}
-.pop.info{background:rgba(0,40,70,.9);border:6px solid var(--bleu)}
-.pop.alerte{background:rgba(140,0,20,.92);border:8px solid #fff}
+#regles{position:absolute;top:640px;left:0;right:0;text-align:center}
+.regle{display:inline-block;font-size:44px;font-weight:900;padding:12px 34px;border-radius:34px;border:6px solid #fff;white-space:nowrap;animation:pulse 1.4s infinite}
+.regle.abo{background:linear-gradient(90deg,#ff2d6f,#ff7a3d)}
+.regle.cad{background:linear-gradient(90deg,#ffb800,#ffe066);color:#2a1600;text-shadow:none}
+.regle.like{background:linear-gradient(90deg,#e0003c,#ff6b8b)}
+.regle.part{background:linear-gradient(90deg,#0a8fd8,#2ad4ff)}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+#fil{display:none}
+#pop{position:absolute;top:345px;z-index:2;left:0;right:0;text-align:center}
+.pop{display:inline-block;padding:30px 54px;border-radius:44px;font-weight:900;animation:boum .5s cubic-bezier(.2,1.6,.4,1);max-width:1030px}
+.pop .nom{font-size:84px;display:block;max-width:960px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pop .act{font-size:48px;display:block;margin-top:8px}
+.pop.abo{background:linear-gradient(135deg,#ff2d6f,#ff7a3d);border:9px solid #fff;box-shadow:0 0 60px rgba(255,45,111,.8)}
+.pop.cad{background:linear-gradient(135deg,#ffb800,#fff1a8);color:#2a1600;text-shadow:none;border:9px solid #fff;box-shadow:0 0 60px rgba(255,200,0,.8)}
+.pop.mega{background:linear-gradient(135deg,#ff00c8,#ffd84a,#2ad4ff);color:#fff;border:11px solid #fff;transform:scale(1.08);box-shadow:0 0 90px rgba(255,255,255,.8)}
+.pop.info{background:rgba(0,40,70,.92);border:7px solid var(--bleu)}
+.pop.alerte{background:rgba(160,0,25,.94);border:9px solid #fff}
 @keyframes boum{from{transform:scale(.2);opacity:0}}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
-#danger{position:absolute;top:52px;left:0;right:0;text-align:center;display:none}
-#danger div{display:inline-block;white-space:nowrap;font-size:44px;font-weight:900;padding:18px 40px;border-radius:30px;background:#e0002a;border:7px solid #fff;animation:clign .35s infinite alternate}
-#vignette{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,0,40,0) 45%,rgba(255,0,40,.75) 100%)}
-#niv{display:block;font-size:30px;color:#ffe0a8;margin-top:4px}
+#danger{position:absolute;top:640px;left:0;right:0;text-align:center;display:none}
+#danger div{display:inline-block;white-space:nowrap;font-size:56px;font-weight:900;padding:20px 44px;border-radius:34px;background:#e0002a;border:8px solid #fff;box-shadow:0 0 70px rgba(255,0,40,.9);animation:clign .3s infinite alternate}
+#vignette{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,0,40,0) 40%,rgba(255,0,40,.8) 100%)}
 #etat{position:fixed;left:50%;top:46%;transform:translateX(-50%);font:bold 22px Montserrat,sans-serif;padding:10px 18px;border-radius:14px;background:rgba(0,0,0,.8);border:3px solid #fff;display:none;z-index:9}
 </style>
 </head>
@@ -63,19 +68,17 @@ canvas{display:block}
 <div id="scene"></div>
 <div id="flash"></div><div id="vignette"></div>
 <div id="hud">
-  <div id="haut">
-    <div id="titre" class="ombre">🌊 TSUNAMI EN DIRECT 🌊</div>
-    <div id="dist" class="ombre">60 m</div>
+  <div id="haut"><div id="dist" class="ombre"><small>🌊 VAGUE À</small><span id="nDist">60 m</span></div></div>
+  <div id="cartes">
+    <div class="carte ombre" id="cAbo"><h3>➕ OBJECTIF ABOS</h3><div class="gros" id="nAbo">0 / 10</div><div class="barre" id="bAbo"><i></i></div></div>
+    <div class="carte ombre" id="cDigue"><h3>🧱 DIGUE <span id="matDigue">BRIQUE</span></h3><div class="gros" id="nDigue">0 / 20</div><div class="barre" id="bDigue"><i></i></div><div class="petit" id="niv">ensuite : PIERRE</div></div>
+    <div class="carte ombre" id="cTop"><h3>🏆 SAUVEURS</h3><ul id="top"><li>sois le 1er 🎁</li></ul></div>
   </div>
-  <div id="regles">
-    <div class="regle ombre" id="rAbo"><span class="ic">➕</span><div>ABONNE-TOI = 🧱 1 BRIQUE<small>chaque abonné construit la digue</small></div></div>
-    <div class="regle" id="rCad"><span class="ic">🎁</span><div>CADEAU = 🌊 VAGUE REPOUSSÉE<small>plus il est gros, plus elle recule</small></div></div>
-  </div>
-  <div id="digue"><div class="lab ombre">🧱 DIGUE EN <span id="matDigue">BRIQUE</span> <span id="nDigue">0 / 20</span><span id="niv">prochain niveau : PIERRE</span></div><div class="barre" id="bDigue"><i></i></div></div>
-  <div id="sauveurs"><h3>🏆 SAUVEURS</h3><ul id="top"><li>—</li></ul></div>
+  <div id="likes"><div class="lab ombre">❤️ <span id="nLikes">0 / 500</span> LIKES → 🌊 SUPER RECUL</div><div class="barre" id="bLikes"><i></i></div></div>
+  <div id="regles"><div class="regle ombre abo" id="regle">➕ ABONNE-TOI = 🧱 1 BRIQUE</div></div>
+  <div id="danger"><div class="ombre">⚠️ LIKEZ VITE ❤️ ELLE ARRIVE !</div></div>
   <div id="fil"></div>
-  <div id="pop"></div><div id="danger"><div class="ombre">⚠️ LIKE VITE ❤️ POUR LA REPOUSSER</div></div>
-  <div id="likes"><div class="lab ombre">❤️ <span id="nLikes">0 / 1000</span> likes → 🌊 SUPER RECUL 20 m</div><div class="barre" id="bLikes"><i></i></div></div>
+  <div id="pop"></div>
 </div>
 <div id="etat">TikFinity : …</div>
 
@@ -107,7 +110,7 @@ const MATS = [
   { nom:'OR',      c:0xffc93a, r:.2,  m:1, e:0x3a2000 },
   { nom:'DIAMANT', c:0xa8f6ff, r:.05, m:.2, e:0x2a9fc0, o:.82 },
 ];
-const S = { dist: 60, briques: 0, objDigue: DIGUE_OBJ_BASE, likes: 0, sauveurs: {}, niveau: 1 };
+const S = { dist: 60, briques: 0, objDigue: DIGUE_OBJ_BASE, likes: 0, sauveurs: {}, niveau: 1, abos: 0, objAbo: Math.max(1, +(P.get('objectif')||10)) };
 const mat = () => MATS[Math.min(S.niveau-1, MATS.length-1)];
 
 // ---------- rendu ----------
@@ -118,7 +121,8 @@ rendu.toneMapping = THREE.ACESFilmicToneMapping; rendu.toneMappingExposure = 1.2
 document.getElementById('scene').appendChild(rendu.domElement);
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x0d1d36, 0.0075);
-const cam = new THREE.PerspectiveCamera(58, 9/16, 0.1, 600);
+const CAM = (P.get('cam')||'0,4,30,0,2.45,-30,32').split(',').map(Number);
+const cam = new THREE.PerspectiveCamera(CAM[6], 9/16, 0.1, 600);
 let composer = null, bloom = null;
 if (!LITE) {
   composer = new EffectComposer(rendu);
@@ -271,7 +275,7 @@ const prof = courbe.getSpacedPoints(NP);            // points du profil (y,z)
 const iCrete = prof.reduce((b,p,i)=> p.y > prof[b].y ? i : b, 0);
 const vGeo = new THREE.BufferGeometry();
 const vPos = new Float32Array((NP+1)*(NXV+1)*3), vCol = new Float32Array((NP+1)*(NXV+1)*3), vUv = new Float32Array((NP+1)*(NXV+1)*2), idx = [];
-const C = { dos:new THREE.Color(0x0e5a75), crete:new THREE.Color(0x4fd6e6), levre:new THREE.Color(0xf2feff), tube:new THREE.Color(0x0d5468), mur:new THREE.Color(0x1aa3c0), pied:new THREE.Color(0xe6fbff) };
+const C = { dos:new THREE.Color(0x0e5a75), crete:new THREE.Color(0x4fd6e6), levre:new THREE.Color(0xf2feff), tube:new THREE.Color(0x0a4256), mur:new THREE.Color(0x1fb5d0), pied:new THREE.Color(0xe6fbff) };
 for (let j=0;j<=NP;j++){
   const u = j/NP; let c;
   if (j <= iCrete) c = j/iCrete > .8 ? C.crete.clone().lerp(C.levre, (j/iCrete-.8)/.2*.8) : C.dos.clone().lerp(C.crete, Math.pow(j/iCrete/.8, 2));
@@ -291,13 +295,15 @@ vague.castShadow = false; scene.add(vague);
 const NE = LITE ? 1500 : 3000, eGeo = new THREE.BufferGeometry(), ePos = new Float32Array(NE*3), eSeed = new Float32Array(NE*3);
 for (let i=0;i<NE;i++) eSeed.set([Math.random(), Math.random(), Math.random()], i*3);
 eGeo.setAttribute('position', new THREE.BufferAttribute(ePos,3));
-const ecume = new THREE.Points(eGeo, new THREE.PointsMaterial({ map:texRond, color:0xeefcff, size:.32, transparent:true, opacity:.9, depthWrite:false }));
+const ecume = new THREE.Points(eGeo, new THREE.PointsMaterial({ map:texRond, color:0xffffff, size:.85, transparent:true, opacity:1, depthWrite:false }));
 scene.add(ecume);
 const pLevre = prof[Math.min(NP, iCrete + Math.round((NP-iCrete)*.18))], pCrete = prof[iCrete], pPied = prof[NP];
 function ondule(x, t){ return Math.sin(x*.045 + t*.6)*1.2 + Math.sin(x*.13 - t*1.1)*.4; }
+const VG0 = +(P.get('vg0')||0.9), VG1 = +(P.get('vg1')||0.9);
 function majVague(t){
-  const zBase = -14.6 - S.dist*0.45, ech = 1 + (S.niveau-1)*.12;
-  vague.position.set(0, -0.6, zBase); vague.scale.set(1, ech, 1);
+  const zBase = -14.6 - S.dist*0.45, proche = Math.max(0, Math.min(1, 1 - S.dist/60));
+  const ech = (1 + (S.niveau-1)*.1) * (VG0 + VG1*proche*proche);
+  vague.position.set(0, -0.6, zBase); vague.scale.set(1, ech, ech);
   ecume.position.copy(vague.position); ecume.scale.copy(vague.scale);
   for (let j=0;j<=NP;j++){ const p = prof[j], k = j/NP;
     for (let i=0;i<=NXV;i++){ const x = -LV/2 + LV*i/NXV, n = (j*(NXV+1)+i)*3;
@@ -325,6 +331,7 @@ function eclabousse(){ for (const g of gouttes){ g.x = rnd(-14,14); g.y = rnd(0.
 
 // ---------- Abdel ----------
 function bloc(w,h,d,c,x,y,z,parent,r=.06){ const m = new THREE.Mesh(new RoundedBoxGeometry(w,h,d,3,Math.min(r,w/2-.001,h/2-.001,d/2-.001)), new THREE.MeshStandardMaterial({ color:c, roughness:.55 })); m.position.set(x,y,z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; }
+const ABDEL_Z = +(P.get('az')||-7);
 const abdel = new THREE.Group(); scene.add(abdel);
 const PEAU = 0xa8714a, PULL = 0xf5c518, PULL2 = 0xd9a80d, JEAN = 0x29457f, CASQ = 0xd31f2a;
 const jG = new THREE.Group(), jD = new THREE.Group(); jG.position.set(-.27,1.0,0); jD.position.set(.27,1.0,0); abdel.add(jG, jD);
@@ -342,7 +349,7 @@ bloc(.86,.3,.82,CASQ,0,.9,-.01,tete,.12); bloc(.84,.07,.5,CASQ,0,.78,.58,tete,.0
 const yeux = [];
 for (const s of [-1, 1]) { bloc(.17,.17,.03,0xffffff,s*.17,.52,.385,tete,.05); yeux.push(bloc(.08,.11,.03,0x0d0d0d,s*.17,.51,.4,tete,.03)); bloc(.17,.04,.03,0x2a1708,s*.17,.66,.39,tete,.015); }
 const bouche = bloc(.26,.06,.03,0x3d140b,0,.27,.39,tete,.02);
-abdel.position.set(0,0,1.5);
+abdel.position.set(0,0,ABDEL_Z);
 const anim = { saut:0, joie:0, peur:0 };
 
 // ---------- la digue ----------
@@ -421,16 +428,16 @@ const sonTonnerre = () => souffle(2.6, .3, 400, 60, .3);
 const $ = id => document.getElementById(id);
 const fil = $('fil'), pop = $('pop'), flash = $('flash');
 function majHud(){
-  const d = $('dist');
-  d.textContent = S.dist < 1.5 ? `${Math.max(1,Math.round(S.dist*100))} cm` : `${Math.round(S.dist)} m`;
-  d.classList.toggle('danger', S.dist < 12);
+  $('nDist').textContent = S.dist < 1.5 ? `${Math.max(1,Math.round(S.dist*100))} cm` : `${Math.round(S.dist)} m`;
+  $('dist').classList.toggle('danger', S.dist < 15);
+  $('nAbo').textContent = `${S.abos} / ${S.objAbo}`; $('bAbo').firstElementChild.style.width = Math.min(100, S.abos/S.objAbo*100)+'%';
   $('nDigue').textContent = `${S.briques} / ${S.objDigue}`; $('matDigue').textContent = mat().nom;
-  $('niv').textContent = S.niveau < MATS.length ? `prochain niveau : ${MATS[S.niveau].nom}` : 'niveau MAX 💎';
+  $('niv').textContent = S.niveau < MATS.length ? `ensuite : ${MATS[S.niveau].nom}` : 'niveau MAX 💎';
   $('bDigue').firstElementChild.style.width = Math.min(100, S.briques/S.objDigue*100)+'%';
   $('nLikes').textContent = `${S.likes} / ${LIKE_OBJ}`;
   $('bLikes').firstElementChild.style.width = Math.min(100, S.likes/LIKE_OBJ*100)+'%';
   const top = Object.entries(S.sauveurs).sort((a,b)=>b[1]-a[1]).slice(0,3);
-  $('top').innerHTML = top.length ? top.map(([n,v],i)=>`<li>${['🥇','🥈','🥉'][i]} ${esc(n)} · ${v}💎</li>`).join('') : '<li>sois le 1er 🎁</li>';
+  $('top').innerHTML = top.length ? top.map(([n,v],i)=>`<li>${['🥇','🥈','🥉'][i]} ${esc(n)}</li>`).join('') : '<li>sois le 1er 🎁</li>';
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function message(html){ const m = document.createElement('div'); m.className = 'msg'; m.innerHTML = html; fil.appendChild(m); while (fil.children.length > 5) fil.firstChild.remove(); setTimeout(()=>m.remove(), 14000); }
@@ -491,6 +498,9 @@ function onAbonne(nom){
   confettis(40, 0, 3, -3, [0xff2d6f,0xff7a3d,0xffffff]);
   popup('abo', nom, '➕ s\'est abonné → 🧱 +1 BRIQUE !'); dire('abo', false, 3000);
   if (S.briques >= S.objDigue) digueFinie();
+  S.abos++;
+  if (S.abos >= S.objAbo){ const o = S.objAbo; S.objAbo += o >= 50 ? 25 : 10; feuArtifice(); sonNiveau(); flashBlanc(.7); repousse(15);
+    popup('mega', `🎉 OBJECTIF ${o} ABONNÉS !`, `merci à vous 🙏 → nouvel objectif : ${S.objAbo} ➕`, 4200); }
   majHud();
 }
 function onCadeau(nom, cadeau, diamants){
@@ -586,6 +596,7 @@ if (P.has('demo')) {
   setInterval(()=>{ const r = Math.random(); traite('gift', r<.6 ? { nickname: au(PSEUDOS), giftName:'Rose', diamondCount:1 } : r<.9 ? { nickname: au(PSEUDOS), giftName:'Donut', diamondCount:30 } : { nickname: au(PSEUDOS), giftName:'Lion', diamondCount:500 }); }, 7000);
 }
 
+const REGLES = [['abo','➕ ABONNE-TOI = 🧱 1 BRIQUE'],['cad','🎁 CADEAU = 🌊 ELLE RECULE'],['like','❤️ TAPE L\'ÉCRAN = 🌊 RECUL'],['abo','➕ 1 ABONNÉ = 1 BRIQUE 🧱'],['cad','🎁 GROS CADEAU = 💥 MÉGA DIGUE'],['part','🔁 PARTAGE = 🌊 -3 m']];
 // ---------- boucle ----------
 let t0 = performance.now(), tPrec = t0, prochainEclair = 4, eclairE = 0;
 majHud();
@@ -622,8 +633,8 @@ function boucle(now){
   const proche = Math.max(0, 1 - S.dist/20);
   $('vignette').style.opacity = proche*0.9;
   $('danger').style.display = S.dist < 15 ? 'block' : 'none';
-  $('regles').style.visibility = (popOccupe) ? 'hidden' : 'visible';
-  $('titre').style.visibility = S.dist < 15 ? 'hidden' : 'visible';
+  $('regles').style.visibility = (S.dist < 15) ? 'hidden' : 'visible';
+  if (Math.floor(t/3.5) !== Math.floor((t-dt)/3.5)){ const R = REGLES[Math.max(0, Math.floor(t/3.5)) % REGLES.length]; const r = $('regle'); r.className = 'regle ombre '+R[0]; r.textContent = R[1]; }
   if (S.dist < 15 && Math.floor(t/1.1) !== Math.floor((t-dt)/1.1)) sonSirene();
   if (S.dist < 15 && S.dist > 2) dire('danger', false, 11000);
   secousse = Math.max(secousse, proche*.45);
@@ -651,8 +662,8 @@ function boucle(now){
   // caméra
   secousse = Math.max(0, secousse - dt*1.8);
   const s = secousse*secousse*.35;
-  cam.position.set(Math.sin(t*.25)*.6 + (Math.random()-.5)*s, 3.4 + Math.sin(t*.4)*.1 + (Math.random()-.5)*s, 10.5);
-  cam.lookAt(0, 3.6, -20);
+  cam.position.set(CAM[0] + Math.sin(t*.25)*.5 + (Math.random()-.5)*s, CAM[1] + Math.sin(t*.4)*.1 + (Math.random()-.5)*s, CAM[2]);
+  cam.lookAt(CAM[3], CAM[4], CAM[5]);
   if (composer) composer.render(); else rendu.render(scene, cam);
   requestAnimationFrame(boucle);
 }
