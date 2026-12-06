@@ -390,7 +390,7 @@ function audio(){
   if (!AC) try { AC = new AudioContext(); master = AC.createGain(); master.gain.value = .55; master.connect(AC.destination);
     bruitBuf = AC.createBuffer(1, AC.sampleRate*2, AC.sampleRate); const d = bruitBuf.getChannelData(0); let b = 0;
     for (let i=0;i<d.length;i++){ b = (b + .02*(Math.random()*2-1))/1.02; d[i] = b*3.5; }   // bruit brun (pluie/mer)
-    ambiance(); } catch(e){}
+    ambiance(); chargeVoix(); } catch(e){}
   if (AC && AC.state === 'suspended') AC.resume(); return AC;
 }
 function ambiance(){ // pluie + ressac en fond, très léger
@@ -442,19 +442,60 @@ function suivant(){ if (popOccupe || !file.length) return; popOccupe = true; con
 function flashBlanc(o=.8){ flash.style.transition='none'; flash.style.opacity=o; requestAnimationFrame(()=>{ flash.style.transition='opacity .6s'; flash.style.opacity=0; }); }
 let secousse = 0;
 
+// ---------- voix d'Abdel (Hugo, répliques pré-enregistrées) ----------
+const VOIX = {
+  abo:[1,2,3], cad:[4,5], mega:[6,7], likes:[8], danger:[9,10,11], tenu:[12], emporte:[13], niveau:[14], relance:[15,16,17,18,19,20],
+};
+const VCADEAUX = [[/rose/i,21],[/heart|c(œ|oe)ur/i,22],[/\bgg\b/i,23],[/ice ?cream|glace/i,24],[/donut/i,25],[/galax/i,26],[/lion/i,27],[/univers/i,28]];
+const vBuf = {}, vFile = []; let vParle = false, vDernier = {}, vDerniereFois = 0, vChargee = false;
+function chargeVoix(){
+  if (vChargee || !AC) return; vChargee = true;
+  for (let i=1;i<=28;i++) fetch(`voix/v${String(i).padStart(2,'0')}.mp3`).then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(buf=>{ vBuf[i]=buf; }).catch(()=>{});
+}
+function joueVoix(id){
+  const a = audio(); if (!a || !vBuf[id]) return false;
+  const s = a.createBufferSource(); s.buffer = vBuf[id]; const g = a.createGain(); g.gain.value = 1.1;
+  s.connect(g).connect(a.destination); vParle = true; master.gain.setTargetAtTime(.3, a.currentTime, .1);
+  s.onended = () => { vParle = false; master.gain.setTargetAtTime(.55, a.currentTime, .3); vDerniereFois = performance.now(); setTimeout(voixSuivante, 250); };
+  s.start(); anim.joie = Math.max(anim.joie, .8); return true;
+}
+function voixSuivante(){ if (vParle) return; while (vFile.length){ if (joueVoix(vFile.shift())) return; } }
+function dire(cat, prio=false, delaiMin=0){
+  const ids = typeof cat === 'number' ? [cat] : VOIX[cat]; if (!ids) return;
+  const now = performance.now(), cle = typeof cat === 'number' ? 'n'+cat : cat;
+  if (delaiMin && now - (vDernier[cle]||0) < delaiMin) return;
+  vDernier[cle] = now;
+  let id = ids[Math.floor(Math.random()*ids.length)];
+  if (ids.length > 1 && id === vDernier[cle+'_id']) id = ids[(ids.indexOf(id)+1)%ids.length];
+  vDernier[cle+'_id'] = id;
+  if (prio) vFile.unshift(id); else vFile.push(id);
+  if (vFile.length > 3) vFile.length = 3;
+  voixSuivante();
+}
+function direCadeau(nomCadeau, diamants){
+  const t = VCADEAUX.find(([re]) => re.test(String(nomCadeau||'').trim()));
+  if (t) dire(t[1], diamants >= 100, 2500);
+  else dire(diamants >= 100 ? 'mega' : 'cad', diamants >= 100, 2500);
+}
+// relance toutes les ~80-120 s si Abdel n'a rien dit depuis un moment
+setInterval(() => { if (!vParle && performance.now() - vDerniereFois > 60000) dire('relance'); }, 90000);
+// au démarrage : une première phrase
+setTimeout(() => audio(), 800);
+setTimeout(() => dire(15), 5000);
+
 // ---------- règles du jeu ----------
 function repousse(m){ S.dist = Math.min(95, S.dist + m); }
 function onAbonne(nom){
   S.briques++; ajouteBrique(false); repousse(2);
   anim.joie = 1.6; sonBrique();
   confettis(40, 0, 3, -3, [0xff2d6f,0xff7a3d,0xffffff]);
-  popup('abo', nom, '➕ s\'est abonné → 🧱 +1 BRIQUE !');
+  popup('abo', nom, '➕ s\'est abonné → 🧱 +1 BRIQUE !'); dire('abo', false, 3000);
   if (S.briques >= S.objDigue) digueFinie();
   majHud();
 }
 function onCadeau(nom, cadeau, diamants){
   S.sauveurs[nom] = (S.sauveurs[nom]||0) + diamants;
-  const recul = Math.min(60, 4 + diamants*1.5);
+  const recul = Math.min(60, 4 + diamants*1.5); direCadeau(cadeau, diamants);
   repousse(recul); anim.saut = 1; anim.joie = 2;
   if (diamants >= 100){
     for (let i=0;i<10;i++) setTimeout(()=>{ S.briques++; ajouteBrique(true); majHud(); if (S.briques >= S.objDigue) digueFinie(); }, i*120);
@@ -472,14 +513,14 @@ function onCadeau(nom, cadeau, diamants){
 }
 function onLikes(nom, n){
   S.likes += n; repousse(0.12*n); lanceCoeurs(n);
-  if (S.likes >= LIKE_OBJ){ S.likes -= LIKE_OBJ; repousse(20); lanceCoeurs(40); popup('info', '❤️ 500 LIKES !', '🌊 SUPER RECUL : la vague recule de 20 m !'); sonCadeau(); secousse = .6; }
+  if (S.likes >= LIKE_OBJ){ S.likes -= LIKE_OBJ; repousse(20); lanceCoeurs(40); dire('likes', true); popup('info', '❤️ 500 LIKES !', '🌊 SUPER RECUL : la vague recule de 20 m !'); sonCadeau(); secousse = .6; }
   majHud();
 }
 function digueFinie(){
   S.niveau++; S.briques = 0; S.objDigue = DIGUE_OBJ_BASE + (S.niveau-1)*10;
   const M = mat(); matBrique = matDe(M);
   digue.children.forEach((b,i) => setTimeout(() => { b.material.dispose(); b.material = matBrique.clone(); confettis(4, b.position.x, b.position.y+digue.position.y, digue.position.z+.5, [M.c,0xffffff], 4); }, i*25));
-  feuArtifice(); sonNiveau(); flashBlanc(.9); S.dist = 75;
+  feuArtifice(); sonNiveau(); flashBlanc(.9); S.dist = 75; dire('niveau', true);
   popup('mega', `🎉 DIGUE EN ${M.nom} !`, `NIVEAU ${S.niveau} · elle résiste mieux… mais la vague est plus grosse 😱`, 4500);
   majHud();
 }
@@ -487,10 +528,10 @@ function impact(){
   sonVague(); secousse = 1.4; flashBlanc(.6); eclabousse();
   if (digue.children.length > 0){
     const perte = Math.min(digue.children.length, Math.max(2, 8 - S.niveau*1.5)|0); S.briques = Math.max(0, S.briques - perte); retireBriques(perte); S.dist = 40;
-    popup('alerte', '🧱 LA DIGUE A TENU !', `-${perte} briques… abonne-toi pour la réparer ➕`, 3500);
+    dire('tenu', true); popup('alerte', '🧱 LA DIGUE A TENU !', `-${perte} briques… abonne-toi pour la réparer ➕`, 3500);
   } else {
     S.dist = 60; anim.peur = 2;
-    popup('alerte', '🌊 ABDEL EST EMPORTÉ…', 'personne n\'a construit la digue 😭 abonne-toi ➕', 3800);
+    dire('emporte', true); popup('alerte', '🌊 ABDEL EST EMPORTÉ…', 'personne n\'a construit la digue 😭 abonne-toi ➕', 3800);
   }
   majHud();
 }
@@ -583,6 +624,7 @@ function boucle(now){
   $('regles').style.visibility = (popOccupe) ? 'hidden' : 'visible';
   $('titre').style.visibility = S.dist < 15 ? 'hidden' : 'visible';
   if (S.dist < 15 && Math.floor(t/1.1) !== Math.floor((t-dt)/1.1)) sonSirene();
+  if (S.dist < 15 && S.dist > 2) dire('danger', false, 11000);
   secousse = Math.max(secousse, proche*.45);
   // cœurs
   for (let i=coeurs.length-1;i>=0;i--){ const c = coeurs[i]; c.t += dt/c.d; const k = c.t;
@@ -603,6 +645,7 @@ function boucle(now){
   bG.rotation.z = -bras*.55; bD.rotation.z = bras*.55; bG.rotation.x = bD.rotation.x = anim.joie>0 ? 0 : -bras*.35;
   tete.rotation.y = anim.joie > 0 ? 0 : (Math.sin(t*.45) > .55 ? Math.PI*.85 : Math.sin(t*.7)*.25);
   bouche.scale.set(anim.joie>0 ? 1.3 : peur ? .7 : 1, anim.joie>0 ? 2.4 : peur ? 3.2 : 1, 1);
+  if (vParle) bouche.scale.y *= 1 + Math.abs(Math.sin(t*17))*1.6;
   const cligne = (t % 3.7) < .12 ? .15 : 1; yeux.forEach(y => y.scale.y = cligne);
   // caméra
   secousse = Math.max(0, secousse - dt*1.8);
