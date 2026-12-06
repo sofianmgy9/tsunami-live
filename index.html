@@ -56,7 +56,7 @@ canvas{display:block}
 #danger div{display:inline-block;white-space:nowrap;font-size:44px;font-weight:900;padding:18px 40px;border-radius:30px;background:#e0002a;border:7px solid #fff;animation:clign .35s infinite alternate}
 #vignette{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,0,40,0) 45%,rgba(255,0,40,.75) 100%)}
 #niv{display:block;font-size:30px;color:#ffe0a8;margin-top:4px}
-#etat{position:fixed;right:8px;bottom:8px;font:12px monospace;opacity:.6;display:none}
+#etat{position:fixed;left:50%;top:46%;transform:translateX(-50%);font:bold 22px Montserrat,sans-serif;padding:10px 18px;border-radius:14px;background:rgba(0,0,0,.8);border:3px solid #fff;display:none;z-index:9}
 </style>
 </head>
 <body>
@@ -493,8 +493,8 @@ function traite(ev, d){
 function connecte(){
   const url = P.get('ws') || 'ws://localhost:21213/';
   let ws; try { ws = new WebSocket(url); } catch(e){ return setTimeout(connecte, 3000); }
-  ws.onopen = () => { etat.textContent = 'TikFinity : connecté ✓'; };
-  ws.onclose = () => { etat.textContent = 'TikFinity : déconnecté ✗'; setTimeout(connecte, 3000); };
+  ws.onopen = () => { etat.textContent = 'TikFinity : connecté ✓'; etat.style.borderColor = '#3dff8a'; };
+  ws.onclose = () => { etat.textContent = 'TikFinity : déconnecté ✗'; etat.style.borderColor = '#ff3b5c'; setTimeout(connecte, 3000); };
   ws.onmessage = e => { try { const m = JSON.parse(e.data); traite(m.event || m.type, m.data || m); } catch(_){} };
 }
 if (!P.has('demo')) connecte();
