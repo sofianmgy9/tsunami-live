@@ -553,12 +553,13 @@ function traite(ev, d){
   else if (ev === 'share') { repousse(3); message(`🔁 <b>${esc(nomDe(d))}</b> a partagé → vague -3 m`); majHud(); }
   else if (ev === 'member') message(`👋 <b>${esc(nomDe(d))}</b> arrive… la vague aussi 🌊`);
 }
+let nbRecus = 0;
 function connecte(){
   const url = P.get('ws') || 'ws://localhost:21213/';
   let ws; try { ws = new WebSocket(url); } catch(e){ return setTimeout(connecte, 3000); }
   ws.onopen = () => { etat.textContent = 'TikFinity : connecté ✓'; etat.style.borderColor = '#3dff8a'; };
   ws.onclose = () => { etat.textContent = 'TikFinity : déconnecté ✗'; etat.style.borderColor = '#ff3b5c'; setTimeout(connecte, 3000); };
-  ws.onmessage = e => { try { const m = JSON.parse(e.data); traite(m.event || m.type, m.data || m); } catch(_){} };
+  ws.onmessage = e => { let ev='?'; try { const m = JSON.parse(e.data); ev = m.event || m.type || Object.keys(m).join(','); traite(ev, m.data || m); } catch(_){ ev = 'illisible'; } nbRecus++; etat.textContent = `TikFinity : connecté ✓ · reçus ${nbRecus} · dernier : ${ev}`; };
 }
 if (!P.has('demo')) connecte();
 
