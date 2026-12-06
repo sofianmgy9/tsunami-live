@@ -121,8 +121,8 @@ const mat = () => MATS[Math.min(S.niveau-1, MATS.length-1)];
 
 // ---------- rendu ----------
 const rendu = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-rendu.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1 : 1.5));
-rendu.shadowMap.enabled = true; rendu.shadowMap.type = THREE.PCFSoftShadowMap;
+rendu.setPixelRatio(LITE ? .75 : 1);   // OBS est déjà en 1080×1920 : inutile de calculer plus de pixels
+rendu.shadowMap.enabled = !LITE; rendu.shadowMap.type = THREE.PCFShadowMap;
 rendu.toneMapping = THREE.ACESFilmicToneMapping; rendu.toneMappingExposure = 1.2;
 document.getElementById('scene').appendChild(rendu.domElement);
 const scene = new THREE.Scene();
@@ -183,7 +183,7 @@ halo.scale.setScalar(90); halo.position.copy(lune.position); scene.add(halo);
 scene.add(new THREE.HemisphereLight(0x5d86c4, 0x1b1510, 0.75));
 const luneL = new THREE.DirectionalLight(0xbcd2ff, 1.5);
 luneL.position.set(-25, 45, -40); luneL.castShadow = true;
-luneL.shadow.mapSize.set(LITE ? 1024 : 2048, LITE ? 1024 : 2048); Object.assign(luneL.shadow.camera,{left:-18,right:18,top:18,bottom:-8,near:1,far:120}); luneL.shadow.bias = -0.0005;
+luneL.shadow.mapSize.set(1024, 1024); Object.assign(luneL.shadow.camera,{left:-18,right:18,top:18,bottom:-8,near:1,far:120}); luneL.shadow.bias = -0.0005;
 scene.add(luneL);
 const face = new THREE.DirectionalLight(0xffcf9a, 0.85); face.position.set(6, 9, 16); scene.add(face);
 const eclair = new THREE.DirectionalLight(0xd8e8ff, 0); eclair.position.set(10, 60, -60); scene.add(eclair);
@@ -206,7 +206,7 @@ promenade.rotation.x = -Math.PI/2; promenade.position.z = 5; promenade.receiveSh
 // parapet + rambarde
 const matPierre = new THREE.MeshStandardMaterial({ color:0xd8d0c0, roughness:.75 });
 const parapet = new THREE.Mesh(new THREE.BoxGeometry(220, 0.8, 0.7), matPierre);
-parapet.position.set(0,0.4,-11.6); parapet.castShadow = parapet.receiveShadow = true; scene.add(parapet);
+parapet.position.set(0,0.4,-11.6); parapet.receiveShadow = true; scene.add(parapet);
 { const matR = new THREE.MeshStandardMaterial({ color:0xdfe6ee, metalness:.9, roughness:.25 });
   const barre = new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,220,8), matR); barre.rotation.z = Math.PI/2; barre.position.set(0,1.75,-11.6); scene.add(barre);
   const b2 = barre.clone(); b2.position.y = 1.3; scene.add(b2);
@@ -232,7 +232,7 @@ for (const cote of [-1, 1]) {
     const l = rnd(5,8), p = rnd(5,7), h = rnd(10,30);
     const tf = texF[Math.random()*3|0].clone(); tf.needsUpdate = true; tf.wrapS = tf.wrapT = THREE.RepeatWrapping; tf.repeat.set(l/7, h/14);
     const m = new THREE.Mesh(new THREE.BoxGeometry(p, h, l), new THREE.MeshStandardMaterial({ color:COULEURS_IMM[Math.random()*6|0], map:tf, emissiveMap:tf, emissive:0xffffff, emissiveIntensity:.9, roughness:.85 }));
-    m.position.set(cote*(rnd(10.5,12.5)+p/2), h/2, z - l/2); m.castShadow = m.receiveShadow = true; scene.add(m);
+    m.position.set(cote*(rnd(10.5,12.5)+p/2), h/2, z - l/2); scene.add(m);
     const toit = new THREE.Mesh(new THREE.BoxGeometry(p+.3,.4,l+.3), new THREE.MeshStandardMaterial({ color:0x2a2d33, roughness:.8 })); toit.position.set(m.position.x, h+.2, m.position.z); scene.add(toit);
     z -= l + rnd(.3,1.2);
   }
@@ -242,7 +242,7 @@ for (const cote of [-1, 1]) {
 const matFer = new THREE.MeshStandardMaterial({ color:0x1d232b, metalness:.7, roughness:.35 });
 function lampadaire(x, z){
   const g = new THREE.Group();
-  const mat_ = new THREE.Mesh(new THREE.CylinderGeometry(.08,.13,6,12), matFer); mat_.position.y = 3; mat_.castShadow = true; g.add(mat_);
+  const mat_ = new THREE.Mesh(new THREE.CylinderGeometry(.08,.13,6,12), matFer); mat_.position.y = 3; g.add(mat_);
   const bras = new THREE.Mesh(new THREE.BoxGeometry(1.2,.08,.08), matFer); bras.position.set(-Math.sign(x)*.55,5.95,0); g.add(bras);
   const ampoule = new THREE.Mesh(new THREE.SphereGeometry(.24,16,8), new THREE.MeshBasicMaterial({ color:0xfff0c8 })); ampoule.position.set(-Math.sign(x)*1.1,5.8,0); g.add(ampoule);
   const h = new THREE.Sprite(new THREE.SpriteMaterial({ map:texRond, color:0xffb35c, transparent:true, opacity:.5, depthWrite:false })); h.scale.setScalar(2.4); h.position.copy(ampoule.position); g.add(h);
@@ -254,12 +254,12 @@ const matTronc = new THREE.MeshStandardMaterial({ color:0x6b5137, roughness:.95 
 const palmes = [];
 function palmier(x, z, h){
   const g = new THREE.Group(); let px = 0, py = 0;
-  for (let i=0;i<9;i++){ const s = new THREE.Mesh(new THREE.CylinderGeometry(.17-i*.008,.2-i*.008,h/9+.05,8), matTronc); px += Math.sign(x)*.06*i*.4; py += h/9; s.position.set(px, py - h/18, 0); s.castShadow = true; g.add(s); }
+  for (let i=0;i<9;i++){ const s = new THREE.Mesh(new THREE.CylinderGeometry(.17-i*.008,.2-i*.008,h/9+.05,8), matTronc); px += Math.sign(x)*.06*i*.4; py += h/9; s.position.set(px, py - h/18, 0); g.add(s); }
   const tete = new THREE.Group(); tete.position.set(px, py, 0); g.add(tete);
   for (let i=0;i<8;i++){ const f = new THREE.Mesh(new THREE.PlaneGeometry(.8, 3.2, 1, 6), matPalme);
     const pa = f.geometry.attributes.position; for (let k=0;k<pa.count;k++){ const yy = pa.getY(k)+1.6; pa.setZ(k, -yy*yy*.12); pa.setX(k, pa.getX(k)*(1-yy/3.4)); }
     f.geometry.translate(0,1.6,0); f.geometry.computeVertexNormals();
-    const pivot = new THREE.Group(); pivot.rotation.y = i/8*Math.PI*2; f.rotation.x = -1.1; pivot.add(f); tete.add(pivot); f.castShadow = true; palmes.push(f); }
+    const pivot = new THREE.Group(); pivot.rotation.y = i/8*Math.PI*2; f.rotation.x = -1.1; pivot.add(f); tete.add(pivot); palmes.push(f); }
   g.position.set(x, 0, z); scene.add(g);
 }
 palmier(-9.2, -6, 7.5); palmier(9.4, -5, 8.2); palmier(-9.6, 3, 8); palmier(9.6, 4, 7.2);
@@ -275,7 +275,7 @@ scene.add(pluie);
 const PROFIL = [[-90,0],[-60,5],[-35,14],[-16,24],[-5,29.5],[2,31],[6.5,29.8],[9.2,26.5],[9.6,23.2],[8.2,21.4],[5.6,21.2],[3.4,19.4],[2.0,15.5],[1.2,10.5],[0.6,5.5],[0.3,2.2],[0,0]];
 const KV = 0.36;   // échelle → crête à ~11 m
 const courbe = new THREE.CatmullRomCurve3(PROFIL.map(([z,y]) => new THREE.Vector3(0, y*KV, z*KV)));
-const NP = 90, NXV = 110, LV = 200;
+const NP = 80, NXV = 72, LV = 200;
 const prof = courbe.getSpacedPoints(NP);            // points du profil (y,z)
 // rôle de chaque point du profil → couleur
 const iCrete = prof.reduce((b,p,i)=> p.y > prof[b].y ? i : b, 0);
@@ -365,45 +365,49 @@ const PAR_RANG = 10, BL = 1.3, BH = .7;
 const geoBrique = new RoundedBoxGeometry(BL*.97, BH*.94, .9, 2, .07);
 function matDe(M){ return new THREE.MeshStandardMaterial({ color:M.c, roughness:M.r, metalness:M.m, emissive:M.e||0, emissiveIntensity:1, transparent:!!M.o, opacity:M.o||1, envMapIntensity:1.4 }); }
 let matBrique = matDe(MATS[0]);
-const tombe = [];
 function slotBrique(n){ const r = Math.floor(n/PAR_RANG), c = n%PAR_RANG; return [(c-(PAR_RANG-1)/2)*BL + (r%2? BL/2:0), BH/2 + r*BH]; }
-// le pseudo de celui qui a posé la brique est gravé dessus
-const texNoms = new Map();
-function dessineNom(c, nom){ const g = c.getContext('2d'), w = c.width, h = c.height, s = [...String(nom)].slice(0,16).join('');
-  g.clearRect(0,0,w,h); let f = 54; const fo = () => g.font = `900 ${f}px Montserrat, system-ui, sans-serif`; fo();
-  while (g.measureText(s).width > w-14 && f > 20){ f -= 2; fo(); }
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = 'rgba(0,0,0,.85)';
-  g.strokeText(s, w/2, h/2+3); g.fillStyle = '#fff'; g.fillText(s, w/2, h/2+3); }
-function texNom(nom){ let t = texNoms.get(nom); if (t) return t;
-  const c = document.createElement('canvas'); c.width = 256; c.height = 96; dessineNom(c, nom);
-  t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; texNoms.set(nom, t); return t; }
-// la police arrive parfois après les premières briques : on redessine
-document.fonts?.ready.then(() => texNoms.forEach((t, nom) => { dessineNom(t.image, nom); t.needsUpdate = true; }));
-const geoNom = new THREE.PlaneGeometry(BL*.92, BH*.8);
+const MAXB = PAR_RANG*12, briques = [];          // { x, y, yc, v, rz, nom, lueur, pose }
+const instB = new THREE.InstancedMesh(geoBrique, matBrique, MAXB);
+instB.count = 0; instB.castShadow = instB.receiveShadow = true; instB.frustumCulled = false; digue.add(instB);
+const _o = new THREE.Object3D(), _c = new THREE.Color(), BLANC = new THREE.Color(1,1,1), OR = new THREE.Color(2.4,1.7,.45);
+for (let i=0;i<MAXB;i++) instB.setColorAt(i, BLANC);
+const nbBriques = () => briques.length;
+function placeBrique(i){ const b = briques[i];
+  _o.position.set(b.x, b.yc, 0); _o.rotation.set(0, 0, b.rz); _o.updateMatrix(); instB.setMatrixAt(i, _o.matrix);
+  instB.setColorAt(i, b.lueur > 0 ? _c.copy(BLANC).lerp(OR, Math.min(1, b.lueur)) : BLANC);
+  instB.instanceMatrix.needsUpdate = true; instB.instanceColor.needsUpdate = true; }
+function changeMatBrique(m){ const ancien = instB.material; instB.material = matBrique = m; if (ancien !== m) ancien.dispose(); }
+// les pseudos : une seule grande texture posée devant la digue (redessinée seulement quand elle change)
+const NW = PAR_RANG*BL + BL, NH = 12*BH, cNoms = document.createElement('canvas'); cNoms.width = 1024; cNoms.height = 640;
+const texNoms = new THREE.CanvasTexture(cNoms); texNoms.colorSpace = THREE.SRGBColorSpace; texNoms.anisotropy = 4;
+const planNoms = new THREE.Mesh(new THREE.PlaneGeometry(NW, NH), new THREE.MeshBasicMaterial({ map:texNoms, transparent:true, depthWrite:false }));
+planNoms.position.set(0, NH/2, .46); digue.add(planNoms);
+let nomsSales = false, nomsT = 0;
+function dessineNoms(){ const g = cNoms.getContext('2d'), W = cNoms.width, H = cNoms.height, cw = BL/NW*W, ch = BH/NH*H;
+  g.clearRect(0,0,W,H); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = 'rgba(0,0,0,.85)'; g.fillStyle = '#fff';
+  for (const b of briques){ if (!b.pose || !b.nom) continue; const s = [...b.nom].slice(0,16).join(''), px = (b.x + NW/2)/NW*W, py = (NH - b.y)/NH*H;
+    let f = 26; g.font = `900 ${f}px Montserrat, system-ui, sans-serif`; while (g.measureText(s).width > cw-8 && f > 11){ f -= 1; g.font = `900 ${f}px Montserrat, system-ui, sans-serif`; }
+    g.lineWidth = Math.max(3, f*.18); g.strokeText(s, px, py+1); g.fillText(s, px, py+1); }
+  texNoms.needsUpdate = true; }
+document.fonts?.ready.then(() => { nomsSales = true; });
 function ajouteBrique(dore, nom, instant){
-  const n = digue.children.length; if (n >= PAR_RANG*12) return; const [x,y] = slotBrique(n);
-  const m = new THREE.Mesh(geoBrique, matBrique.clone()); m.userData.nom = nom || '';
-  if (nom){ const p = new THREE.Mesh(geoNom, new THREE.MeshBasicMaterial({ map:texNom(nom), transparent:true, depthWrite:false })); p.position.z = .452; m.add(p); }
-  if (dore && !instant) { m.material.emissive = new THREE.Color(0xffb000); m.material.emissiveIntensity = 1.2; m.userData.lueur = 1; }
-  m.castShadow = m.receiveShadow = true; digue.add(m);
-  if (instant) m.position.set(x, y, 0);
-  else { m.position.set(x, y+14, 0); m.rotation.z = rnd(-.3,.3); tombe.push({ m, y, v:0 }); }
+  if (briques.length >= MAXB) return; const [x,y] = slotBrique(briques.length);
+  const b = { x, y, yc: instant ? y : y+14, v:0, rz: instant ? 0 : rnd(-.3,.3), nom: nom || '', lueur: dore && !instant ? 1 : 0, pose: !!instant };
+  briques.push(b); instB.count = briques.length; placeBrique(briques.length-1);
+  if (instant) nomsSales = true;
   sauve();
 }
-function retireBriques(k){ for (let i=0;i<k && digue.children.length;i++){ const b = digue.children[digue.children.length-1]; digue.remove(b); b.traverse(o => o.material?.dispose()); } sauve(); }
+function retireBriques(k){ for (let i=0;i<k && briques.length;i++) briques.pop(); instB.count = briques.length; nomsSales = true; sauve(); }
 
 // ---------- confettis / feux d'artifice ----------
-const parts = [];
-const gPart = new THREE.PlaneGeometry(.2,.12);
-const matsConf = new Map();
-const matConf = c => { let m = matsConf.get(c); if (!m){ m = new THREE.MeshBasicMaterial({ color:c, side:THREE.DoubleSide }); matsConf.set(c, m); } return m; };
+const MAXP = 1200, parts = [];
+const instP = new THREE.InstancedMesh(new THREE.PlaneGeometry(.2,.12), new THREE.MeshBasicMaterial({ side:THREE.DoubleSide }), MAXP);
+instP.count = 0; instP.frustumCulled = false; for (let i=0;i<MAXP;i++) instP.setColorAt(i, BLANC); scene.add(instP);
 function confettis(n, x, y, z, couleurs, vit=8){
-  if (parts.length > 900) n = Math.min(n, 10);
+  n = Math.min(n, MAXP - parts.length);
   for (let i=0;i<n;i++){
-    const m = new THREE.Mesh(gPart, matConf(couleurs[i%couleurs.length]));
-    m.position.set(x,y,z); scene.add(m);
     const a = Math.random()*Math.PI*2, b = Math.random()*Math.PI*.5;
-    parts.push({ m, vx:Math.cos(a)*Math.cos(b)*vit, vy:Math.sin(b)*vit+3, vz:Math.sin(a)*Math.cos(b)*vit, vie:2.5+Math.random() });
+    parts.push({ x, y, z, rx:0, ry:0, c: new THREE.Color(couleurs[i%couleurs.length]), vx:Math.cos(a)*Math.cos(b)*vit, vy:Math.sin(b)*vit+3, vz:Math.sin(a)*Math.cos(b)*vit, vie:2.5+Math.random() });
   }
 }
 function feuArtifice(){ for (let k=0;k<6;k++) setTimeout(()=>confettis(90, rnd(-8,8), rnd(10,16), -8, [0xff2d6f,0xffd84a,0x2ad4ff,0x3dff8a,0xffffff], 10), k*240); }
@@ -411,9 +415,10 @@ function feuArtifice(){ for (let k=0;k<6;k++) setTimeout(()=>confettis(90, rnd(-
 // ---------- cœurs qui volent vers la vague ----------
 const texCoeur = texCanvas(128,128,(g)=>{ g.font = '100px serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('❤️',64,70); });
 const coeurs = [];
-function lanceCoeurs(n){ for (let i=0;i<Math.min(n,8);i++){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:texCoeur, transparent:true, depthWrite:false }));
-  sp.position.set(rnd(-1.5,1.5), rnd(1.5,2.5), 2); sp.scale.setScalar(rnd(.9,1.5)); scene.add(sp);
-  coeurs.push({ sp, t:0, x0:sp.position.x, xc:rnd(-9,9), d:rnd(1.1,1.6) }); } }
+const matCoeur = new THREE.SpriteMaterial({ map:texCoeur, transparent:true, depthWrite:false });
+function lanceCoeurs(n){ for (let i=0;i<Math.min(n,8) && coeurs.length < 30;i++){ const sp = new THREE.Sprite(matCoeur);
+  sp.position.set(rnd(-1.5,1.5), rnd(1.5,2.5), 2); const sc = rnd(.9,1.5); sp.scale.setScalar(sc); scene.add(sp);
+  coeurs.push({ sp, sc, t:0, x0:sp.position.x, xc:rnd(-9,9), d:rnd(1.1,1.6) }); } }
 
 // ---------- pseudos des commentateurs qui foncent sur la vague ----------
 const noms3d = [];
@@ -465,17 +470,23 @@ const sonTonnerre = () => souffle(2.6, .3, 400, 60, .3);
 // ---------- HUD ----------
 const $ = id => document.getElementById(id);
 const fil = $('fil'), pop = $('pop'), flash = $('flash');
-function majHud(){
-  $('nDist').textContent = S.dist < 1.5 ? `${Math.max(1,Math.round(S.dist*100))} cm` : `${Math.round(S.dist)} m`;
-  $('dist').classList.toggle('danger', S.dist < 15);
-  $('nAbo').textContent = `${S.abos} / ${S.objAbo}`; $('bAbo').firstElementChild.style.width = Math.min(100, S.abos/S.objAbo*100)+'%';
-  $('nDigue').textContent = `${S.briques} / ${S.objDigue}`; $('matDigue').textContent = mat().nom;
-  $('niv').textContent = S.niveau < MATS.length ? `ensuite : ${MATS[S.niveau].nom}` : 'niveau MAX 💎';
-  $('bDigue').firstElementChild.style.width = Math.min(100, S.briques/S.objDigue*100)+'%';
-  $('nLikes').textContent = `${S.likes} / ${LIKE_OBJ}`;
-  $('bLikes').firstElementChild.style.width = Math.min(100, S.likes/LIKE_OBJ*100)+'%';
-  const top = Object.entries(S.sauveurs).sort((a,b)=>b[1]-a[1]).slice(0,3);
-  $('top').innerHTML = top.length ? top.map(([n,v],i)=>`<li>${['🥇','🥈','🥉'][i]} ${esc(n)}</li>`).join('') : '<li>sois le 1er 🎁</li>';
+let hudSale = true, hudT = 0;
+function majHud(){ hudSale = true; }
+const _hc = {};
+function ecrit(id, v, prop='textContent'){ const k = id+prop; if (_hc[k] === v) return; _hc[k] = v; $(id)[prop] = v; }
+function largeur(id, pc){ const k = id+'w', v = Math.min(100, pc).toFixed(1)+'%'; if (_hc[k] === v) return; _hc[k] = v; $(id).firstElementChild.style.width = v; }
+function dessineHud(){
+  ecrit('nDist', S.dist < 1.5 ? `${Math.max(1,Math.round(S.dist*100))} cm` : `${Math.round(S.dist)} m`);
+  ecrit('dist', S.dist < 15 ? 'ombre danger' : 'ombre', 'className');
+  ecrit('nAbo', `${S.abos} / ${S.objAbo}`); largeur('bAbo', S.abos/S.objAbo*100);
+  ecrit('nDigue', `${S.briques} / ${S.objDigue}`); ecrit('matDigue', mat().nom);
+  ecrit('niv', S.niveau < MATS.length ? `ensuite : ${MATS[S.niveau].nom}` : 'niveau MAX 💎');
+  largeur('bDigue', S.briques/S.objDigue*100);
+  ecrit('nLikes', `${S.likes} / ${LIKE_OBJ}`); largeur('bLikes', S.likes/LIKE_OBJ*100);
+  // top 3 sans trier tout le monde (des milliers de likeurs pendant un gros live)
+  const top = [];
+  for (const n in S.sauveurs){ const v = S.sauveurs[n]; if (top.length < 3 || v > top[top.length-1][1]){ top.push([n,v]); top.sort((a,b)=>b[1]-a[1]); if (top.length > 3) top.pop(); } }
+  ecrit('top', top.length ? top.map(([n],i)=>`<li>${['🥇','🥈','🥉'][i]} ${esc(n)}</li>`).join('') : '<li>sois le 1er 🎁</li>', 'innerHTML');
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const file = []; let popOccupe = false;
@@ -659,16 +670,17 @@ function finDefi(ok){
 }
 function digueFinie(){
   S.niveau++; S.briques = 0; S.objDigue = DIGUE_OBJ_BASE + (S.niveau-1)*10;
-  const M = mat(); matBrique = matDe(M);
-  digue.children.forEach((b,i) => setTimeout(() => { b.material.dispose(); b.material = matBrique.clone(); confettis(4, b.position.x, b.position.y+digue.position.y, digue.position.z+.5, [M.c,0xffffff], 4); }, i*25));
+  const M = mat();
+  changeMatBrique(matDe(M));
+  for (let i=0;i<briques.length;i+=4) confettis(6, briques[i].x, briques[i].y+digue.position.y, digue.position.z+.5, [M.c,0xffffff], 4);
   feuArtifice(); sonNiveau(); flashBlanc(.9); S.dist = 75; dire('niveau', true);
   popup('mega', `🎉 DIGUE EN ${M.nom} !`, `NIVEAU ${S.niveau} · elle résiste mieux… mais la vague est plus grosse 😱`, 4500);
   majHud(); sauve();
 }
 function impact(fort){
   sonVague(); secousse = fort ? 2 : 1.4; flashBlanc(fort ? .9 : .6); eclabousse();
-  if (digue.children.length > 0){
-    const perte = Math.min(digue.children.length, (Math.max(2, 8 - S.niveau*1.5)|0) * (fort ? 2 : 1)); S.briques = Math.max(0, S.briques - perte); retireBriques(perte); S.dist = 40;
+  if (nbBriques() > 0){
+    const perte = Math.min(nbBriques(), (Math.max(2, 8 - S.niveau*1.5)|0) * (fort ? 2 : 1)); S.briques = Math.max(0, S.briques - perte); retireBriques(perte); S.dist = 40;
     dire('tenu', true); popup('alerte', '🧱 LA DIGUE A TENU !', `-${perte} briques… abonne-toi pour la réparer ➕`, 3500);
   } else {
     S.dist = 60; anim.peur = 2;
@@ -679,7 +691,7 @@ function impact(fort){
 
 // ---------- connexion TikFinity ----------
 const etat = $('etat'); if (P.has('debug')) { etat.style.display = 'block'; setInterval(()=>{ let v = document.getElementById('etatVoix'); if (!v){ v = document.createElement('div'); v.id='etatVoix'; etat.after(v); v.style.cssText='position:fixed;left:50%;top:51%;transform:translateX(-50%);font:bold 20px sans-serif;padding:8px 14px;border-radius:12px;background:rgba(0,0,0,.8);z-index:9'; }
-  v.textContent = `voix : ${Object.keys(vBuf).length}/28 · son : ${AC ? AC.state : 'pas lancé'}${vParle ? ' · parle' : ''}${vErr ? ' · '+vErr : ''}`; }, 500); }
+  v.textContent = `${Math.round(1000/Math.max(1,dtMoy))} i/s · qualité ${qualite} · voix : ${Object.keys(vBuf).length}/28 · son : ${AC ? AC.state : 'pas lancé'}${vParle ? ' · parle' : ''}${vErr ? ' · '+vErr : ''}`; }, 500); }
 if (P.has('nohud')) hud.style.display = 'none';
 function nomDe(d){ return d?.nickname || d?.uniqueId || d?.user?.nickname || d?.user?.uniqueId || 'quelqu\'un'; }
 function idDe(d){ return String(d?.uniqueId || d?.userId || d?.user?.uniqueId || d?.user?.userId || nomDe(d)); }
@@ -745,7 +757,7 @@ let sauveT = 0;
 function sauve(){ if (!PERSIST || sauveT) return; sauveT = setTimeout(() => { sauveT = 0; try {
   const pts = Object.fromEntries(Object.entries(S.sauveurs).sort((a,b)=>b[1]-a[1]).slice(0,300));
   localStorage.setItem(CLE, JSON.stringify({ t:Date.now(), dist:S.dist, niveau:S.niveau, briques:S.briques, objDigue:S.objDigue, abos:S.abos, objAbo:S.objAbo, likes:S.likes,
-    pts, mur:digue.children.map(b => b.userData.nom || ''), suivis:[...suivis].slice(-5000), defiObj:D.obj })); } catch(e){} }, 1000); }
+    pts, mur:briques.map(b => b.nom), suivis:[...suivis].slice(-5000), defiObj:D.obj })); } catch(e){} }, 1000); }
 function restaure(){
   if (P.has('reset')) { try { localStorage.removeItem(CLE); } catch(e){} return; }
   if (!PERSIST) return;
@@ -753,7 +765,7 @@ function restaure(){
   if (!d || Date.now() - d.t > 6*3600e3) return;
   Object.assign(S, { dist: Math.max(30, d.dist||60), niveau: d.niveau||1, briques: d.briques||0, objDigue: d.objDigue||DIGUE_OBJ_BASE, abos: d.abos||0, objAbo: d.objAbo||S.objAbo, likes: d.likes||0, sauveurs: d.pts||{} });
   D.obj = d.defiObj || D.obj;
-  matBrique = matDe(mat());
+  changeMatBrique(matDe(mat()));
   (d.mur||[]).forEach(nom => ajouteBrique(false, nom, true));
   (d.suivis||[]).forEach(x => suivis.add(x));
   leader = Object.entries(S.sauveurs).sort((a,b)=>b[1]-a[1])[0]?.[0] || null;
@@ -761,16 +773,34 @@ function restaure(){
 restaure();
 setInterval(sauve, 10000);
 
+// ---------- qualité automatique ----------
+// OBS limite souvent la source à 30 i/s : on n'allège que si on tombe nettement en dessous (< 24 i/s pendant 4 s).
+let qualite = 0, qN = 0, qT = 0;
+function qualiteAuto(now, dt){
+  if (P.has('hq')) return;
+  if (!qT){ qT = now + 5000; return; }               // on laisse la scène démarrer
+  if (now < qT){ qN = 0; return; }
+  qN++;
+  if (now - qT < 4000) return;
+  const fps = qN / ((now - qT)/1000); qN = 0; qT = now;
+  if (fps >= 24 || qualite >= 3) return;
+  qualite++;
+  if (qualite === 2){ rendu.shadowMap.enabled = false; scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); }
+  if (qualite === 3){ rendu.setPixelRatio(.75); taille(); }
+  console.log('qualité allégée →', qualite, '(', fps.toFixed(1), 'i/s )');
+}
+
 // ---------- boucle ----------
-let t0 = performance.now(), tPrec = t0, prochainEclair = 4, eclairE = 0;
-majHud();
+let t0 = performance.now(), tPrec = t0, prochainEclair = 4, eclairE = 0, dtMoy = 16;
+dessineHud();
 function boucle(now){
-  const t = (now - t0)/1000, dt = Math.min(.05, (now - tPrec)/1000); tPrec = now;
+  const t = (now - t0)/1000, dtBrut = now - tPrec, dt = Math.min(.05, dtBrut/1000); tPrec = now; dtMoy += (dtBrut - dtMoy)*.05;
   // la vague avance
   const vit = 0.8 * (1 + (S.niveau-1)*.12);
   S.dist -= vit*dt;
   if (S.dist <= 0) impact();
-  if (Math.floor(t*4) !== Math.floor((t-dt)*4)) majHud();
+  if (Math.floor(t*4) !== Math.floor((t-dt)*4)) hudSale = true;
+  if (hudSale && now - hudT > 150){ hudSale = false; hudT = now; dessineHud(); }
   majVague(t);
   // mer
   { const p = mer.geometry.attributes.position.array; for (let i=0;i<p.length;i+=3){ const x = merBase[i], y = merBase[i+1]; p[i+2] = Math.sin(x*.09+t*1.2)*.45 + Math.cos(y*.11+t*.9)*.35 + Math.sin((x+y)*.2+t*2)*.12; }
@@ -783,21 +813,28 @@ function boucle(now){
   // palmes au vent
   palmes.forEach((f,i) => f.rotation.x = -1.1 + Math.sin(t*2.2 + i)*.12);
   // briques qui tombent
-  for (let i=tombe.length-1;i>=0;i--){ const b = tombe[i]; b.v += 30*dt; b.m.position.y -= b.v*dt; b.m.rotation.z *= .9;
-    if (b.m.position.y <= b.y){ b.m.position.y = b.y; b.m.rotation.z = 0; tombe.splice(i,1); secousse = Math.max(secousse,.25); confettis(8, b.m.position.x, b.y+digue.position.y, digue.position.z+.5, [0xd9c7a2,0xffffff], 3); } }
-  digue.children.forEach(b => { if (b.userData.lueur > 0){ b.userData.lueur -= dt*.3; b.material.emissiveIntensity = Math.max(0, b.userData.lueur)*1.2; if (b.userData.lueur <= 0) b.material.emissive.setHex(mat().e||0); } });
+  for (let i=0;i<briques.length;i++){ const b = briques[i]; if (b.pose && b.lueur <= 0) continue;
+    if (!b.pose){ b.v += 30*dt; b.yc -= b.v*dt; b.rz *= .9;
+      if (b.yc <= b.y){ b.yc = b.y; b.rz = 0; b.pose = true; nomsSales = true; secousse = Math.max(secousse,.25); confettis(8, b.x, b.y+digue.position.y, digue.position.z+.5, [0xd9c7a2,0xffffff], 3); } }
+    if (b.lueur > 0) b.lueur -= dt*.3;
+    placeBrique(i); }
+  if (nomsSales && now - nomsT > 250){ nomsSales = false; nomsT = now; dessineNoms(); }
   // particules
-  for (let i=parts.length-1;i>=0;i--){ const p = parts[i]; p.vy -= 12*dt; p.vx *= .99; p.m.position.x += p.vx*dt; p.m.position.y += p.vy*dt; p.m.position.z += p.vz*dt;
-    p.m.rotation.x += 8*dt; p.m.rotation.y += 6*dt; p.vie -= dt; if (p.vie <= 0 || p.m.position.y < -1){ scene.remove(p.m); parts.splice(i,1); } }
+  let np = 0;
+  for (let i=0;i<parts.length;i++){ const p = parts[i]; p.vy -= 12*dt; p.vx *= .99; p.x += p.vx*dt; p.y += p.vy*dt; p.z += p.vz*dt;
+    p.rx += 8*dt; p.ry += 6*dt; p.vie -= dt; if (p.vie <= 0 || p.y < -1) continue;
+    parts[np] = p; _o.position.set(p.x, p.y, p.z); _o.rotation.set(p.rx, p.ry, 0); _o.updateMatrix(); instP.setMatrixAt(np, _o.matrix); instP.setColorAt(np, p.c); np++; }
+  parts.length = np; instP.count = np;
+  if (np){ instP.instanceMatrix.needsUpdate = true; instP.instanceColor.needsUpdate = true; }
   // éclaboussures
   for (let i=0;i<NG;i++){ const g = gouttes[i]; if (g.vie > 0){ g.vie -= dt; g.vy -= 14*dt; g.x += g.vx*dt; g.y += g.vy*dt; g.z += g.vz*dt; if (g.y < 0) g.vie = 0; }
     gPos[i*3] = g.x; gPos[i*3+1] = g.vie > 0 ? g.y : -99; gPos[i*3+2] = g.z; }
   gouttesGeo.attributes.position.needsUpdate = true;
   // stress : sirène, vignette, bandeau, tremblement
   const proche = Math.max(0, 1 - S.dist/20);
-  $('vignette').style.opacity = proche*0.9;
-  $('danger').style.display = S.dist < 15 && !D.actif ? 'block' : 'none';
-  $('regles').style.visibility = (S.dist < 15) ? 'hidden' : 'visible';
+  { const o = (Math.round(proche*0.9*50)/50).toString(); if (_hc.vig !== o){ _hc.vig = o; $('vignette').style.opacity = o; } }
+  { const v = S.dist < 15 && !D.actif ? 'block' : 'none'; if (_hc.dan !== v){ _hc.dan = v; $('danger').style.display = v; } }
+  { const v = S.dist < 15 ? 'hidden' : 'visible'; if (_hc.reg !== v){ _hc.reg = v; $('regles').style.visibility = v; } }
   if (Math.floor(t/3.5) !== Math.floor((t-dt)/3.5)){ const R = REGLES[Math.max(0, Math.floor(t/3.5)) % REGLES.length]; const r = $('regle'); r.className = 'regle ombre '+R[0]; r.textContent = R[1]; }
   if (S.dist < 15 && Math.floor(t/1.1) !== Math.floor((t-dt)/1.1)) sonSirene();
   if (S.dist < 15 && S.dist > 2) dire('danger', false, 11000);
@@ -806,8 +843,8 @@ function boucle(now){
   for (let i=coeurs.length-1;i>=0;i--){ const c = coeurs[i]; c.t += dt/c.d; const k = c.t;
     const zv = vague.position.z + 2;
     c.sp.position.set(c.x0 + (c.xc-c.x0)*k, 2 + Math.sin(k*Math.PI)*7 + k*3, 2 + (zv-2)*k);
-    c.sp.material.opacity = k > .85 ? (1-k)/.15 : 1;
-    if (k >= 1){ scene.remove(c.sp); c.sp.material.dispose(); coeurs.splice(i,1); confettis(3, c.sp.position.x, c.sp.position.y, c.sp.position.z+1, [0xff3b5c,0xffffff], 3); } }
+    c.sp.scale.setScalar(c.sc * (k > .8 ? Math.max(0, (1-k)/.2) : 1));
+    if (k >= 1){ scene.remove(c.sp); coeurs.splice(i,1); confettis(3, c.sp.position.x, c.sp.position.y, c.sp.position.z+1, [0xff3b5c,0xffffff], 3); } }
   for (let i=noms3d.length-1;i>=0;i--){ const c = noms3d[i]; c.t += dt/c.d; const k = c.t, zv = vague.position.z + 2;
     const e = k*k; c.sp.position.set(c.x0 + (c.xc-c.x0)*e, 2 + Math.sin(k*Math.PI)*5 + e*4, 8 + (zv-8)*e);
     c.sp.material.opacity = k > .85 ? (1-k)/.15 : 1;
@@ -836,7 +873,8 @@ function boucle(now){
   const s = secousse*secousse*.35;
   cam.position.set(CAM[0] + Math.sin(t*.25)*.5 + (Math.random()-.5)*s, CAM[1] + Math.sin(t*.4)*.1 + (Math.random()-.5)*s, CAM[2]);
   cam.lookAt(CAM[3], CAM[4], CAM[5]);
-  if (composer) composer.render(); else rendu.render(scene, cam);
+  qualiteAuto(now, dt);
+  if (composer && qualite < 1) composer.render(); else rendu.render(scene, cam);
   requestAnimationFrame(boucle);
 }
 requestAnimationFrame(boucle);
