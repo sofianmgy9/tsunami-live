@@ -15,41 +15,46 @@ canvas{display:block}
 #hud{position:fixed;left:50%;top:50%;width:1080px;height:1920px;transform-origin:center;pointer-events:none}
 .ombre{text-shadow:0 4px 0 #000,0 0 18px rgba(0,0,0,.8)}
 /* zone sûre TikTok : sous la barre du haut (≈200 px), au-dessus du chat (≈1200 px) */
-#haut{position:absolute;top:200px;left:0;right:0;text-align:center}
-#dist{display:inline-flex;align-items:baseline;gap:18px;font-size:104px;font-weight:900;line-height:1;padding:10px 50px 14px;border-radius:40px;background:rgba(0,40,70,.78);border:7px solid var(--bleu);box-shadow:0 0 40px rgba(42,212,255,.45)}
-#dist small{font-size:40px;opacity:.9}
+#haut{position:absolute;top:190px;left:0;right:0;text-align:center}
+#dist{display:inline-flex;align-items:baseline;gap:18px;font-size:88px;font-weight:900;line-height:1;padding:8px 44px 12px;border-radius:40px;background:rgba(0,40,70,.78);border:7px solid var(--bleu);box-shadow:0 0 40px rgba(42,212,255,.45)}
+#dist small{font-size:36px;opacity:.9}
 #dist.danger{border-color:#fff;background:rgba(200,0,30,.9);box-shadow:0 0 70px rgba(255,0,40,.9);animation:clign .35s infinite alternate}
 @keyframes clign{to{transform:scale(1.07)}}
-#cartes{position:absolute;top:350px;left:30px;right:30px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
-.carte{padding:16px 18px 18px;border-radius:28px;background:rgba(5,15,30,.6);border:5px solid rgba(255,255,255,.85);min-height:160px}
-.carte h3{font-size:30px;font-weight:900;letter-spacing:.5px;white-space:nowrap}
-.carte .gros{font-size:52px;font-weight:900;line-height:1.05;margin-top:4px;white-space:nowrap}
-.carte .petit{font-size:26px;font-weight:700;opacity:.9;margin-top:6px;white-space:nowrap}
+#cartes{position:absolute;top:316px;left:30px;right:30px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.carte{padding:12px 16px 14px;border-radius:26px;background:rgba(5,15,30,.55);border:5px solid rgba(255,255,255,.85);min-height:128px}
+.carte h3{font-size:26px;font-weight:900;letter-spacing:.5px;white-space:nowrap}
+.carte .gros{font-size:44px;font-weight:900;line-height:1.05;margin-top:4px;white-space:nowrap}
+.carte .petit{font-size:22px;font-weight:700;opacity:.9;margin-top:6px;white-space:nowrap}
 #cAbo{border-color:#ff4d8a;background:linear-gradient(160deg,rgba(255,45,111,.85),rgba(255,122,61,.8))}
 #cDigue{border-color:#ffd9a8}
 #cTop{border-color:var(--or);background:rgba(50,30,0,.78)}
 #cTop h3{color:var(--or)}
 #top{margin-top:6px}
-#top li{list-style:none;font-size:29px;font-weight:900;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.barre{margin-top:10px;height:30px;border-radius:15px;background:rgba(0,0,0,.55);overflow:hidden;border:3px solid #fff}
+#top li{list-style:none;font-size:26px;font-weight:900;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barre{margin-top:8px;height:24px;border-radius:15px;background:rgba(0,0,0,.55);overflow:hidden;border:3px solid #fff}
 .barre i{display:block;height:100%;width:0;transition:width .6s}
 #bDigue i{background:linear-gradient(90deg,#c9a06a,#ffe0a8)}
 #bAbo i{background:linear-gradient(90deg,#fff,#ffe36a)}
-#likes{position:absolute;top:540px;left:30px;right:30px;padding:10px 24px 14px;border-radius:28px;background:rgba(60,0,20,.72);border:5px solid #ff6b8b}
-#likes .lab{font-size:36px;font-weight:900;white-space:nowrap}
-#bLikes{height:26px}
+#likes,#defi{position:absolute;top:512px;left:30px;right:30px;padding:8px 22px 10px;border-radius:28px;background:rgba(60,0,20,.72);border:5px solid #ff6b8b}
+#likes .lab,#defi .lab{font-size:30px;font-weight:900;white-space:nowrap}
+#bLikes,#bDefi{height:20px}
+#defi{display:none;background:rgba(120,0,20,.9);border-color:#fff;box-shadow:0 0 50px rgba(255,0,40,.8);animation:pulse .6s infinite}
+#bDefi i{background:linear-gradient(90deg,#2ad4ff,#fff)}
 #bLikes i{background:linear-gradient(90deg,#ff3b5c,#ff9bb0)}
-#regles{position:absolute;top:640px;left:0;right:0;text-align:center}
-.regle{display:inline-block;font-size:44px;font-weight:900;padding:12px 34px;border-radius:34px;border:6px solid #fff;white-space:nowrap;animation:pulse 1.4s infinite}
+#regles{position:absolute;top:606px;left:0;right:0;text-align:center}
+.regle{display:inline-block;font-size:38px;font-weight:900;padding:10px 30px;border-radius:34px;border:6px solid #fff;white-space:nowrap;animation:pulse 1.4s infinite}
 .regle.abo{background:linear-gradient(90deg,#ff2d6f,#ff7a3d)}
 .regle.cad{background:linear-gradient(90deg,#ffb800,#ffe066);color:#2a1600;text-shadow:none}
 .regle.like{background:linear-gradient(90deg,#e0003c,#ff6b8b)}
 .regle.part{background:linear-gradient(90deg,#0a8fd8,#2ad4ff)}
+.regle.chat{background:linear-gradient(90deg,#6a2cff,#b07bff)}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 #fil{display:none}
-#pop{position:absolute;top:345px;z-index:2;left:0;right:0;text-align:center}
-.pop{display:inline-block;padding:30px 54px;border-radius:44px;font-weight:900;animation:boum .5s cubic-bezier(.2,1.6,.4,1);max-width:1030px}
-.pop .nom{font-size:84px;display:block;max-width:960px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pop{position:absolute;top:320px;z-index:2;left:0;right:0;text-align:center}
+.pop{display:inline-flex;align-items:center;gap:26px;text-align:center;padding:26px 50px;border-radius:44px;font-weight:900;animation:boum .5s cubic-bezier(.2,1.6,.4,1);max-width:1030px}
+.pop .txt{min-width:0;max-width:930px}
+.pop .ava{width:136px;height:136px;flex:none;border-radius:50%;border:6px solid #fff;object-fit:cover;background:#123}
+.pop .nom{font-size:80px;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pop .act{font-size:48px;display:block;margin-top:8px}
 .pop.abo{background:linear-gradient(135deg,#ff2d6f,#ff7a3d);border:9px solid #fff;box-shadow:0 0 60px rgba(255,45,111,.8)}
 .pop.cad{background:linear-gradient(135deg,#ffb800,#fff1a8);color:#2a1600;text-shadow:none;border:9px solid #fff;box-shadow:0 0 60px rgba(255,200,0,.8)}
@@ -58,8 +63,8 @@ canvas{display:block}
 .pop.alerte{background:rgba(160,0,25,.94);border:9px solid #fff}
 @keyframes boum{from{transform:scale(.2);opacity:0}}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
-#danger{position:absolute;top:640px;left:0;right:0;text-align:center;display:none}
-#danger div{display:inline-block;white-space:nowrap;font-size:56px;font-weight:900;padding:20px 44px;border-radius:34px;background:#e0002a;border:8px solid #fff;box-shadow:0 0 70px rgba(255,0,40,.9);animation:clign .3s infinite alternate}
+#danger{position:absolute;top:606px;left:0;right:0;text-align:center;display:none}
+#danger div{display:inline-block;white-space:nowrap;font-size:48px;font-weight:900;padding:20px 44px;border-radius:34px;background:#e0002a;border:8px solid #fff;box-shadow:0 0 70px rgba(255,0,40,.9);animation:clign .3s infinite alternate}
 #vignette{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,0,40,0) 40%,rgba(255,0,40,.8) 100%)}
 #etat{position:fixed;left:50%;top:46%;transform:translateX(-50%);font:bold 22px Montserrat,sans-serif;padding:10px 18px;border-radius:14px;background:rgba(0,0,0,.8);border:3px solid #fff;display:none;z-index:9}
 </style>
@@ -75,7 +80,8 @@ canvas{display:block}
     <div class="carte ombre" id="cTop"><h3>🏆 SAUVEURS</h3><ul id="top"><li>sois le 1er 🎁</li></ul></div>
   </div>
   <div id="likes"><div class="lab ombre">❤️ <span id="nLikes">0 / 500</span> LIKES → 🌊 SUPER RECUL</div><div class="barre" id="bLikes"><i></i></div></div>
-  <div id="regles"><div class="regle ombre abo" id="regle">➕ ABONNE-TOI = 🧱 1 BRIQUE</div></div>
+  <div id="defi"><div class="lab ombre">🌊 MÉGA TSUNAMI ❤️💬🎁 <span id="nDefi">0 / 400</span> · ⏱ <span id="tDefi">45</span> s</div><div class="barre" id="bDefi"><i></i></div></div>
+  <div id="regles"><div class="regle ombre abo" id="regle">➕ ABONNE-TOI = 🧱 TON NOM GRAVÉ</div></div>
   <div id="danger"><div class="ombre">⚠️ LIKEZ VITE ❤️ ELLE ARRIVE !</div></div>
   <div id="fil"></div>
   <div id="pop"></div>
@@ -299,10 +305,11 @@ const ecume = new THREE.Points(eGeo, new THREE.PointsMaterial({ map:texRond, col
 scene.add(ecume);
 const pLevre = prof[Math.min(NP, iCrete + Math.round((NP-iCrete)*.18))], pCrete = prof[iCrete], pPied = prof[NP];
 function ondule(x, t){ return Math.sin(x*.045 + t*.6)*1.2 + Math.sin(x*.13 - t*1.1)*.4; }
+let defiK = 0;
 const VG0 = +(P.get('vg0')||0.9), VG1 = +(P.get('vg1')||0.9);
 function majVague(t){
   const zBase = -14.6 - S.dist*0.45, proche = Math.max(0, Math.min(1, 1 - S.dist/60));
-  const ech = (1 + (S.niveau-1)*.1) * (VG0 + VG1*proche*proche);
+  const ech = (1 + (S.niveau-1)*.1) * (VG0 + VG1*proche*proche) * (1 + .3*defiK);
   vague.position.set(0, -0.6, zBase); vague.scale.set(1, ech, ech);
   ecume.position.copy(vague.position); ecume.scale.copy(vague.scale);
   for (let j=0;j<=NP;j++){ const p = prof[j], k = j/NP;
@@ -360,21 +367,40 @@ function matDe(M){ return new THREE.MeshStandardMaterial({ color:M.c, roughness:
 let matBrique = matDe(MATS[0]);
 const tombe = [];
 function slotBrique(n){ const r = Math.floor(n/PAR_RANG), c = n%PAR_RANG; return [(c-(PAR_RANG-1)/2)*BL + (r%2? BL/2:0), BH/2 + r*BH]; }
-function ajouteBrique(dore){
+// le pseudo de celui qui a posé la brique est gravé dessus
+const texNoms = new Map();
+function dessineNom(c, nom){ const g = c.getContext('2d'), w = c.width, h = c.height, s = [...String(nom)].slice(0,16).join('');
+  g.clearRect(0,0,w,h); let f = 54; const fo = () => g.font = `900 ${f}px Montserrat, system-ui, sans-serif`; fo();
+  while (g.measureText(s).width > w-14 && f > 20){ f -= 2; fo(); }
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = 'rgba(0,0,0,.85)';
+  g.strokeText(s, w/2, h/2+3); g.fillStyle = '#fff'; g.fillText(s, w/2, h/2+3); }
+function texNom(nom){ let t = texNoms.get(nom); if (t) return t;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 96; dessineNom(c, nom);
+  t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; texNoms.set(nom, t); return t; }
+// la police arrive parfois après les premières briques : on redessine
+document.fonts?.ready.then(() => texNoms.forEach((t, nom) => { dessineNom(t.image, nom); t.needsUpdate = true; }));
+const geoNom = new THREE.PlaneGeometry(BL*.92, BH*.8);
+function ajouteBrique(dore, nom, instant){
   const n = digue.children.length; if (n >= PAR_RANG*12) return; const [x,y] = slotBrique(n);
-  const m = new THREE.Mesh(geoBrique, matBrique.clone());
-  if (dore) { m.material.emissive = new THREE.Color(0xffb000); m.material.emissiveIntensity = 1.2; m.userData.lueur = 1; }
-  m.castShadow = m.receiveShadow = true; m.position.set(x, y+14, 0); m.rotation.z = rnd(-.3,.3); digue.add(m);
-  tombe.push({ m, y, v:0 });
+  const m = new THREE.Mesh(geoBrique, matBrique.clone()); m.userData.nom = nom || '';
+  if (nom){ const p = new THREE.Mesh(geoNom, new THREE.MeshBasicMaterial({ map:texNom(nom), transparent:true, depthWrite:false })); p.position.z = .452; m.add(p); }
+  if (dore && !instant) { m.material.emissive = new THREE.Color(0xffb000); m.material.emissiveIntensity = 1.2; m.userData.lueur = 1; }
+  m.castShadow = m.receiveShadow = true; digue.add(m);
+  if (instant) m.position.set(x, y, 0);
+  else { m.position.set(x, y+14, 0); m.rotation.z = rnd(-.3,.3); tombe.push({ m, y, v:0 }); }
+  sauve();
 }
-function retireBriques(k){ for (let i=0;i<k && digue.children.length;i++){ const b = digue.children[digue.children.length-1]; digue.remove(b); b.material.dispose(); } }
+function retireBriques(k){ for (let i=0;i<k && digue.children.length;i++){ const b = digue.children[digue.children.length-1]; digue.remove(b); b.traverse(o => o.material?.dispose()); } sauve(); }
 
 // ---------- confettis / feux d'artifice ----------
 const parts = [];
 const gPart = new THREE.PlaneGeometry(.2,.12);
+const matsConf = new Map();
+const matConf = c => { let m = matsConf.get(c); if (!m){ m = new THREE.MeshBasicMaterial({ color:c, side:THREE.DoubleSide }); matsConf.set(c, m); } return m; };
 function confettis(n, x, y, z, couleurs, vit=8){
+  if (parts.length > 900) n = Math.min(n, 10);
   for (let i=0;i<n;i++){
-    const m = new THREE.Mesh(gPart, new THREE.MeshBasicMaterial({ color: couleurs[i%couleurs.length], side:THREE.DoubleSide }));
+    const m = new THREE.Mesh(gPart, matConf(couleurs[i%couleurs.length]));
     m.position.set(x,y,z); scene.add(m);
     const a = Math.random()*Math.PI*2, b = Math.random()*Math.PI*.5;
     parts.push({ m, vx:Math.cos(a)*Math.cos(b)*vit, vy:Math.sin(b)*vit+3, vz:Math.sin(a)*Math.cos(b)*vit, vie:2.5+Math.random() });
@@ -388,6 +414,18 @@ const coeurs = [];
 function lanceCoeurs(n){ for (let i=0;i<Math.min(n,8);i++){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:texCoeur, transparent:true, depthWrite:false }));
   sp.position.set(rnd(-1.5,1.5), rnd(1.5,2.5), 2); sp.scale.setScalar(rnd(.9,1.5)); scene.add(sp);
   coeurs.push({ sp, t:0, x0:sp.position.x, xc:rnd(-9,9), d:rnd(1.1,1.6) }); } }
+
+// ---------- pseudos des commentateurs qui foncent sur la vague ----------
+const noms3d = [];
+function lanceNom(nom){ if (noms3d.length > 10) return;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 96; const g = c.getContext('2d');
+  const s = '💬 ' + [...String(nom)].slice(0,18).join(''); let f = 52; g.font = `900 ${f}px Montserrat, system-ui, sans-serif`;
+  while (g.measureText(s).width > 500 && f > 24){ f -= 2; g.font = `900 ${f}px Montserrat, system-ui, sans-serif`; }
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 10; g.strokeStyle = 'rgba(40,0,90,.9)'; g.strokeText(s, 256, 50); g.fillStyle = '#fff'; g.fillText(s, 256, 50);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:t, transparent:true, depthWrite:false })); sp.scale.set(8, 1.5, 1);
+  const x0 = rnd(-2,2); sp.position.set(x0, 2, 8); scene.add(sp);
+  noms3d.push({ sp, t:0, x0, xc:rnd(-8,8), d:rnd(1.6,2.1) }); }
 
 // ---------- sons (doux, synthétisés) ----------
 const MUET = P.has('muet');
@@ -440,12 +478,14 @@ function majHud(){
   $('top').innerHTML = top.length ? top.map(([n,v],i)=>`<li>${['🥇','🥈','🥉'][i]} ${esc(n)}</li>`).join('') : '<li>sois le 1er 🎁</li>';
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function message(html){ const m = document.createElement('div'); m.className = 'msg'; m.innerHTML = html; fil.appendChild(m); while (fil.children.length > 5) fil.firstChild.remove(); setTimeout(()=>m.remove(), 14000); }
 const file = []; let popOccupe = false;
-function popup(cls, nom, act, duree=2600){ file.push({cls,nom,act,duree}); if (file.length > 12) file.splice(0, file.length-12); suivant(); }
+function popup(cls, nom, act, duree=2600, ava=''){ file.push({cls,nom,act,duree,ava}); if (file.length > 12) file.splice(0, file.length-12); suivant(); }
 function suivant(){ if (popOccupe || !file.length) return; popOccupe = true; const p = file.shift();
-  pop.innerHTML = `<div class="pop ombre ${p.cls}"><span class="nom">${esc(p.nom)}</span><span class="act">${p.act}</span></div>`;
-  setTimeout(()=>{ pop.innerHTML=''; popOccupe=false; suivant(); }, p.duree); }
+  const img = p.ava ? `<img class="ava" src="${esc(p.ava)}" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+  pop.innerHTML = `<div class="pop ombre ${p.cls}">${img}<div class="txt"><span class="nom">${esc(p.nom)}</span><span class="act">${p.act}</span></div></div>`;
+  // beaucoup d'événements en attente → on accélère pour ne pas avoir 30 s de retard
+  const d = file.length > 4 ? p.duree*.45 : file.length > 1 ? p.duree*.7 : p.duree;
+  setTimeout(()=>{ pop.innerHTML=''; popOccupe=false; suivant(); }, d); }
 function flashBlanc(o=.8){ flash.style.transition='none'; flash.style.opacity=o; requestAnimationFrame(()=>{ flash.style.transition='opacity .6s'; flash.style.opacity=0; }); }
 let secousse = 0;
 
@@ -538,38 +578,83 @@ function planifie(){
 
 // ---------- règles du jeu ----------
 function repousse(m){ S.dist = Math.min(95, S.dist + m); }
-function onAbonne(nom){
-  S.briques++; ajouteBrique(false); repousse(2);
+// ---------- classement : tout le monde peut y entrer (likes, commentaires, partages, abos, cadeaux) ----------
+const PTS = { like:1, chat:3, partage:30, abo:50, diamant:20 };
+let leader = null, leaderT = 0;
+function points(nom, n){
+  S.sauveurs[nom] = (S.sauveurs[nom]||0) + n;
+  if (nom !== leader && S.sauveurs[nom] > (S.sauveurs[leader]||0)){
+    const ancien = leader; leader = nom;
+    if (ancien && performance.now() - leaderT > 20000){ leaderT = performance.now(); popup('info', nom, '👑 passe N°1 des SAUVEURS !', 2400); }
+  }
+}
+function onAbonne(nom, ava){
+  S.briques++; ajouteBrique(false, nom); repousse(2); points(nom, PTS.abo); defiAjoute(30);
   anim.joie = 1.6; sonBrique();
   confettis(40, 0, 3, -3, [0xff2d6f,0xff7a3d,0xffffff]);
-  popup('abo', nom, '➕ s\'est abonné → 🧱 +1 BRIQUE !'); dire('abo', false, 3000);
+  popup('abo', nom, '➕ abonné → 🧱 nom gravé sur la digue !', 2600, ava); dire('abo', false, 3000);
   if (S.briques >= S.objDigue) digueFinie();
   S.abos++;
   if (S.abos >= S.objAbo){ const o = S.objAbo; S.objAbo += o >= 50 ? 25 : 10; feuArtifice(); sonNiveau(); flashBlanc(.7); repousse(15);
     popup('mega', `🎉 OBJECTIF ${o} ABONNÉS !`, `merci à vous 🙏 → nouvel objectif : ${S.objAbo} ➕`, 4200); }
   majHud();
 }
-function onCadeau(nom, cadeau, diamants){
-  S.sauveurs[nom] = (S.sauveurs[nom]||0) + diamants;
+function onCadeau(nom, cadeau, diamants, ava){
+  points(nom, diamants*PTS.diamant); defiAjoute(diamants*10);
   const recul = Math.min(60, 4 + diamants*1.5); direCadeau(cadeau, diamants);
   repousse(recul); anim.saut = 1; anim.joie = 2;
   if (diamants >= 100){
-    for (let i=0;i<10;i++) setTimeout(()=>{ S.briques++; ajouteBrique(true); majHud(); if (S.briques >= S.objDigue) digueFinie(); }, i*120);
+    for (let i=0;i<10;i++) setTimeout(()=>{ S.briques++; ajouteBrique(true, nom); majHud(); if (S.briques >= S.objDigue) digueFinie(); }, i*120);
     sonMega(); feuArtifice(); flashBlanc(.9); secousse = 1.2;
-    popup('mega', nom, `🎁 ${esc(cadeau)} → 💥 MÉGA DIGUE +10 BRIQUES + 🌊 -${Math.round(recul)} m`, 4200);
+    popup('mega', nom, `🎁 ${esc(cadeau)} → 💥 MÉGA DIGUE +10 BRIQUES + 🌊 -${Math.round(recul)}&nbsp;m`, 4200, ava);
   } else if (diamants >= 10){
-    for (let i=0;i<3;i++) setTimeout(()=>{ S.briques++; ajouteBrique(true); majHud(); if (S.briques >= S.objDigue) digueFinie(); }, i*150);
+    for (let i=0;i<3;i++) setTimeout(()=>{ S.briques++; ajouteBrique(true, nom); majHud(); if (S.briques >= S.objDigue) digueFinie(); }, i*150);
     sonCadeau(); confettis(120, 0, 6, -4, [0xffd84a,0xffffff,0xffb800]); secousse = .5;
-    popup('cad', nom, `🎁 ${esc(cadeau)} → 🧱 +3 BRIQUES + 🌊 -${Math.round(recul)} m`, 3200);
+    popup('cad', nom, `🎁 ${esc(cadeau)} → 🧱 +3 BRIQUES + 🌊 -${Math.round(recul)}&nbsp;m`, 3200, ava);
   } else {
     sonCadeau(); confettis(60, 0, 5, -4, [0xffd84a,0xffffff]);
-    popup('cad', nom, `🎁 ${esc(cadeau)} → 🌊 la vague recule de ${Math.round(recul)} m !`);
+    popup('cad', nom, `🎁 ${esc(cadeau)} → 🌊 la vague recule de ${Math.round(recul)} m !`, 2600, ava);
   }
-  majHud();
+  majHud(); sauve();
 }
 function onLikes(nom, n){
-  S.likes += n; repousse(0.12*n); lanceCoeurs(n);
+  S.likes += n; repousse(0.12*n); lanceCoeurs(n); points(nom, n*PTS.like); defiAjoute(n);
   if (S.likes >= LIKE_OBJ){ S.likes -= LIKE_OBJ; repousse(20); lanceCoeurs(40); dire('likes', true); popup('info', '❤️ 500 LIKES !', '🌊 SUPER RECUL : la vague recule de 20 m !'); sonCadeau(); secousse = .6; }
+  majHud(); sauve();
+}
+const dernierChat = new Map(), dernierPartage = new Map();
+function onChat(nom, id){                       // chaque commentaire pousse la vague (anti-spam : 1 fois / 4 s par personne)
+  const now = performance.now(); if (now - (dernierChat.get(id)||0) < 4000) return; dernierChat.set(id, now);
+  repousse(0.5); points(nom, PTS.chat); defiAjoute(5); lanceNom(nom); majHud();
+}
+function onPartage(nom, id){
+  const now = performance.now(); if (now - (dernierPartage.get(id)||0) < 8000) return; dernierPartage.set(id, now);
+  repousse(3); points(nom, PTS.partage); defiAjoute(30); confettis(30, 0, 4, -3, [0x2ad4ff,0xffffff]);
+  popup('info', nom, '🔁 a partagé le live → 🌊 -3 m', 1800); majHud();
+}
+// ---------- défi MÉGA TSUNAMI (toutes les ?defi=7 minutes, 0 = jamais) ----------
+const DEFI_MIN = +(P.get('defi') ?? 7), DEFI_DUREE = 45;
+const D = { actif:false, fin:0, val:0, obj: +(P.get('defiobj')||400), prochain: performance.now() + Math.max(.5, DEFI_MIN)*60000 };
+function lanceDefi(){
+  D.actif = true; D.val = 0; D.fin = performance.now() + DEFI_DUREE*1000;
+  $('likes').style.display = 'none'; $('defi').style.display = 'block'; majDefi();
+  secousse = 1; flashBlanc(.5); sonVague(); dire('danger', true);
+  popup('alerte', '🌊 MÉGA TSUNAMI !', `${DEFI_DUREE} s pour l'arrêter : ❤️ likez 💬 commentez 🎁 sinon elle frappe 2× plus fort !`, 4200);
+}
+function defiAjoute(n){ if (!D.actif) return; D.val += n; majDefi(); if (D.val >= D.obj) finDefi(true); }
+function majDefi(){ $('nDefi').textContent = `${Math.min(D.val, D.obj)} / ${D.obj}`; $('bDefi').firstElementChild.style.width = Math.min(100, D.val/D.obj*100)+'%'; }
+function finDefi(ok){
+  if (!D.actif) return; D.actif = false; D.prochain = performance.now() + Math.max(.5, DEFI_MIN)*60000;
+  $('likes').style.display = 'block'; $('defi').style.display = 'none';
+  if (ok){
+    D.obj = Math.round(D.obj*1.25/10)*10;
+    repousse(30); feuArtifice(); sonNiveau(); flashBlanc(.9); anim.joie = 2.5; dire('niveau', true);
+    for (let i=0;i<5;i++) setTimeout(()=>{ S.briques++; ajouteBrique(true, '💪 LA TEAM'); majHud(); if (S.briques >= S.objDigue) digueFinie(); }, i*140);
+    popup('mega', '🎉 MÉGA TSUNAMI STOPPÉ !', `vous êtes trop forts 🙏 → 🌊 -30 m + 🧱 +5 · prochain : ${D.obj} pts`, 4500);
+  } else {
+    D.obj = Math.max(150, Math.round(D.obj*.8/10)*10);
+    S.dist = 0; impact(true);
+  }
   majHud();
 }
 function digueFinie(){
@@ -578,18 +663,18 @@ function digueFinie(){
   digue.children.forEach((b,i) => setTimeout(() => { b.material.dispose(); b.material = matBrique.clone(); confettis(4, b.position.x, b.position.y+digue.position.y, digue.position.z+.5, [M.c,0xffffff], 4); }, i*25));
   feuArtifice(); sonNiveau(); flashBlanc(.9); S.dist = 75; dire('niveau', true);
   popup('mega', `🎉 DIGUE EN ${M.nom} !`, `NIVEAU ${S.niveau} · elle résiste mieux… mais la vague est plus grosse 😱`, 4500);
-  majHud();
+  majHud(); sauve();
 }
-function impact(){
-  sonVague(); secousse = 1.4; flashBlanc(.6); eclabousse();
+function impact(fort){
+  sonVague(); secousse = fort ? 2 : 1.4; flashBlanc(fort ? .9 : .6); eclabousse();
   if (digue.children.length > 0){
-    const perte = Math.min(digue.children.length, Math.max(2, 8 - S.niveau*1.5)|0); S.briques = Math.max(0, S.briques - perte); retireBriques(perte); S.dist = 40;
+    const perte = Math.min(digue.children.length, (Math.max(2, 8 - S.niveau*1.5)|0) * (fort ? 2 : 1)); S.briques = Math.max(0, S.briques - perte); retireBriques(perte); S.dist = 40;
     dire('tenu', true); popup('alerte', '🧱 LA DIGUE A TENU !', `-${perte} briques… abonne-toi pour la réparer ➕`, 3500);
   } else {
     S.dist = 60; anim.peur = 2;
     dire('emporte', true); popup('alerte', '🌊 ABDEL EST EMPORTÉ…', 'personne n\'a construit la digue 😭 abonne-toi ➕', 3800);
   }
-  majHud();
+  majHud(); sauve();
 }
 
 // ---------- connexion TikFinity ----------
@@ -597,18 +682,25 @@ const etat = $('etat'); if (P.has('debug')) { etat.style.display = 'block'; setI
   v.textContent = `voix : ${Object.keys(vBuf).length}/28 · son : ${AC ? AC.state : 'pas lancé'}${vParle ? ' · parle' : ''}${vErr ? ' · '+vErr : ''}`; }, 500); }
 if (P.has('nohud')) hud.style.display = 'none';
 function nomDe(d){ return d?.nickname || d?.uniqueId || d?.user?.nickname || d?.user?.uniqueId || 'quelqu\'un'; }
+function idDe(d){ return String(d?.uniqueId || d?.userId || d?.user?.uniqueId || d?.user?.userId || nomDe(d)); }
+function avaDe(d){ const u = d?.profilePictureUrl || d?.user?.profilePictureUrl || d?.userDetails?.profilePictureUrls?.[0] || '';
+  return /^https:\/\//.test(u) ? u : ''; }
+const suivis = new Set();   // un abonnement compte 1 seule fois par personne (TikFinity peut l'envoyer en "follow" ET en "social", et ça bloque le désabo/réabo)
 function traite(ev, d){
   ev = String(ev||'').toLowerCase();
-  if (ev === 'follow' || (ev === 'social' && /follow/i.test(d?.displayType||d?.label||''))) onAbonne(nomDe(d));
+  const social = ev === 'social' ? String(d?.displayType || d?.label || '') : '';
+  if (ev === 'follow' || /follow/i.test(social)) {
+    const id = idDe(d); if (suivis.has(id)) return; suivis.add(id); onAbonne(nomDe(d), avaDe(d));
+  }
+  else if (ev === 'share' || /share/i.test(social)) onPartage(nomDe(d), idDe(d));
   else if (ev === 'gift') {
     if (d?.giftType === 1 && d?.repeatEnd === false) return;   // combo en cours : on compte à la fin
     const n = (d?.repeatCount || 1), dia = (d?.diamondCount || 1) * n;
-    onCadeau(nomDe(d), `${n>1? n+'× ':''}${d?.giftName || 'cadeau'}`, dia);
+    onCadeau(nomDe(d), `${n>1? n+'× ':''}${d?.giftName || 'cadeau'}`, dia, avaDe(d));
   }
+  else if (ev === 'subscribe') onCadeau(nomDe(d), '⭐ SUPER FAN', 100, avaDe(d));
   else if (ev === 'like') onLikes(nomDe(d), d?.likeCount || 1);
-  else if (ev === 'chat') message(`<b>${esc(nomDe(d))}</b> : ${esc(d?.comment || '')}`);
-  else if (ev === 'share') { repousse(3); message(`🔁 <b>${esc(nomDe(d))}</b> a partagé → vague -3 m`); majHud(); }
-  else if (ev === 'member') message(`👋 <b>${esc(nomDe(d))}</b> arrive… la vague aussi 🌊`);
+  else if (ev === 'chat') onChat(nomDe(d), idDe(d));
 }
 let nbRecus = 0;
 function connecte(){
@@ -625,7 +717,10 @@ const PSEUDOS = ['yanis_93','lea.mtl','sofiane','kenza_off','noah.zz','ines💫'
 const au = a => a[Math.floor(Math.random()*a.length)];
 addEventListener('keydown', e => { audio();
   const k = e.key.toLowerCase();
-  if (k==='a') traite('follow', { nickname: au(PSEUDOS) });
+  if (k==='a') traite('follow', { nickname: au(PSEUDOS), uniqueId: 'test'+Math.random() });
+  if (k==='t') traite('chat', { nickname: au(PSEUDOS), uniqueId: 'test'+Math.random(), comment:'stop !' });
+  if (k==='p') traite('social', { nickname: au(PSEUDOS), uniqueId: 'test'+Math.random(), displayType:'pm_mt_guidance_share' });
+  if (k==='d') { if (D.actif) finDefi(false); else lanceDefi(); }
   if (k==='g') traite('gift', { nickname: au(PSEUDOS), giftName:'Rose', diamondCount:1, repeatCount:1 });
   if (k==='m') traite('gift', { nickname: au(PSEUDOS), giftName:'Lion', diamondCount:500, repeatCount:1 });
   if (k==='k') traite('gift', { nickname: au(PSEUDOS), giftName:'Donut', diamondCount:30, repeatCount:1 });
@@ -633,17 +728,39 @@ addEventListener('keydown', e => { audio();
   if (k==='h') { for (let i=0;i<10;i++) setTimeout(()=>traite('like', { nickname: au(PSEUDOS), likeCount:12 }), i*150); }
   if (k==='v') S.dist = 9;
   if (k==='n') digueFinie();
-  if (k==='c') traite('chat', { nickname: au(PSEUDOS), comment:'vas-y Abdel 🔥' });
+  if (k==='c') traite('chat', { nickname: au(PSEUDOS), uniqueId: 'test'+Math.random(), comment:'vas-y Abdel 🔥' });
 });
 addEventListener('pointerdown', () => audio());
 if (P.has('demo')) {
   setInterval(()=>traite('like', { nickname: au(PSEUDOS), likeCount: 5+Math.floor(Math.random()*20) }), 900);
-  setInterval(()=>traite('chat', { nickname: au(PSEUDOS), comment: au(['vas-y Abdel 🔥','la vague arrive 😱','pousse le maire','abonnez-vous !!','on va le sauver']) }), 2300);
-  setInterval(()=>traite('follow', { nickname: au(PSEUDOS) }), 4200);
+  setInterval(()=>traite('chat', { nickname: au(PSEUDOS), uniqueId: 'test'+Math.random(), comment: au(['vas-y Abdel 🔥','la vague arrive 😱','pousse le maire','abonnez-vous !!','on va le sauver']) }), 2300);
+  setInterval(()=>traite('follow', { nickname: au(PSEUDOS), uniqueId: 'test'+Math.random() }), 4200);
   setInterval(()=>{ const r = Math.random(); traite('gift', r<.6 ? { nickname: au(PSEUDOS), giftName:'Rose', diamondCount:1 } : r<.9 ? { nickname: au(PSEUDOS), giftName:'Donut', diamondCount:30 } : { nickname: au(PSEUDOS), giftName:'Lion', diamondCount:500 }); }, 7000);
 }
 
-const REGLES = [['abo','➕ ABONNE-TOI = 🧱 1 BRIQUE'],['cad','🎁 CADEAU = 🌊 ELLE RECULE'],['like','❤️ TAPE L\'ÉCRAN = 🌊 RECUL'],['abo','➕ 1 ABONNÉ = 1 BRIQUE 🧱'],['cad','🎁 GROS CADEAU = 💥 MÉGA DIGUE'],['part','🔁 PARTAGE = 🌊 -3 m']];
+const REGLES = [['abo','➕ ABONNE-TOI = 🧱 TON NOM GRAVÉ'],['like','❤️ TAPE L\'ÉCRAN = 🌊 RECUL'],['chat','💬 COMMENTE = 🌊 RECUL'],['cad','🎁 CADEAU = 🌊 ELLE RECULE'],['abo','➕ 1 ABONNÉ = 1 BRIQUE 🧱'],['cad','🎁 GROS CADEAU = 💥 MÉGA DIGUE'],['part','🔁 PARTAGE = 🌊 -3 m'],['chat','🏆 TOUT COMPTE POUR LE TOP 3']];
+// ---------- sauvegarde (localStorage) : digue, niveau, abos, top… gardés 6 h. ?reset pour repartir de zéro ----------
+const CLE = 'tsunami-live-v1', PERSIST = !P.has('demo') && !P.has('nosave');
+let sauveT = 0;
+function sauve(){ if (!PERSIST || sauveT) return; sauveT = setTimeout(() => { sauveT = 0; try {
+  const pts = Object.fromEntries(Object.entries(S.sauveurs).sort((a,b)=>b[1]-a[1]).slice(0,300));
+  localStorage.setItem(CLE, JSON.stringify({ t:Date.now(), dist:S.dist, niveau:S.niveau, briques:S.briques, objDigue:S.objDigue, abos:S.abos, objAbo:S.objAbo, likes:S.likes,
+    pts, mur:digue.children.map(b => b.userData.nom || ''), suivis:[...suivis].slice(-5000), defiObj:D.obj })); } catch(e){} }, 1000); }
+function restaure(){
+  if (P.has('reset')) { try { localStorage.removeItem(CLE); } catch(e){} return; }
+  if (!PERSIST) return;
+  let d; try { d = JSON.parse(localStorage.getItem(CLE) || 'null'); } catch(e){}
+  if (!d || Date.now() - d.t > 6*3600e3) return;
+  Object.assign(S, { dist: Math.max(30, d.dist||60), niveau: d.niveau||1, briques: d.briques||0, objDigue: d.objDigue||DIGUE_OBJ_BASE, abos: d.abos||0, objAbo: d.objAbo||S.objAbo, likes: d.likes||0, sauveurs: d.pts||{} });
+  D.obj = d.defiObj || D.obj;
+  matBrique = matDe(mat());
+  (d.mur||[]).forEach(nom => ajouteBrique(false, nom, true));
+  (d.suivis||[]).forEach(x => suivis.add(x));
+  leader = Object.entries(S.sauveurs).sort((a,b)=>b[1]-a[1])[0]?.[0] || null;
+}
+restaure();
+setInterval(sauve, 10000);
+
 // ---------- boucle ----------
 let t0 = performance.now(), tPrec = t0, prochainEclair = 4, eclairE = 0;
 majHud();
@@ -671,7 +788,7 @@ function boucle(now){
   digue.children.forEach(b => { if (b.userData.lueur > 0){ b.userData.lueur -= dt*.3; b.material.emissiveIntensity = Math.max(0, b.userData.lueur)*1.2; if (b.userData.lueur <= 0) b.material.emissive.setHex(mat().e||0); } });
   // particules
   for (let i=parts.length-1;i>=0;i--){ const p = parts[i]; p.vy -= 12*dt; p.vx *= .99; p.m.position.x += p.vx*dt; p.m.position.y += p.vy*dt; p.m.position.z += p.vz*dt;
-    p.m.rotation.x += 8*dt; p.m.rotation.y += 6*dt; p.vie -= dt; if (p.vie <= 0 || p.m.position.y < -1){ scene.remove(p.m); p.m.material.dispose(); parts.splice(i,1); } }
+    p.m.rotation.x += 8*dt; p.m.rotation.y += 6*dt; p.vie -= dt; if (p.vie <= 0 || p.m.position.y < -1){ scene.remove(p.m); parts.splice(i,1); } }
   // éclaboussures
   for (let i=0;i<NG;i++){ const g = gouttes[i]; if (g.vie > 0){ g.vie -= dt; g.vy -= 14*dt; g.x += g.vx*dt; g.y += g.vy*dt; g.z += g.vz*dt; if (g.y < 0) g.vie = 0; }
     gPos[i*3] = g.x; gPos[i*3+1] = g.vie > 0 ? g.y : -99; gPos[i*3+2] = g.z; }
@@ -679,7 +796,7 @@ function boucle(now){
   // stress : sirène, vignette, bandeau, tremblement
   const proche = Math.max(0, 1 - S.dist/20);
   $('vignette').style.opacity = proche*0.9;
-  $('danger').style.display = S.dist < 15 ? 'block' : 'none';
+  $('danger').style.display = S.dist < 15 && !D.actif ? 'block' : 'none';
   $('regles').style.visibility = (S.dist < 15) ? 'hidden' : 'visible';
   if (Math.floor(t/3.5) !== Math.floor((t-dt)/3.5)){ const R = REGLES[Math.max(0, Math.floor(t/3.5)) % REGLES.length]; const r = $('regle'); r.className = 'regle ombre '+R[0]; r.textContent = R[1]; }
   if (S.dist < 15 && Math.floor(t/1.1) !== Math.floor((t-dt)/1.1)) sonSirene();
@@ -691,6 +808,14 @@ function boucle(now){
     c.sp.position.set(c.x0 + (c.xc-c.x0)*k, 2 + Math.sin(k*Math.PI)*7 + k*3, 2 + (zv-2)*k);
     c.sp.material.opacity = k > .85 ? (1-k)/.15 : 1;
     if (k >= 1){ scene.remove(c.sp); c.sp.material.dispose(); coeurs.splice(i,1); confettis(3, c.sp.position.x, c.sp.position.y, c.sp.position.z+1, [0xff3b5c,0xffffff], 3); } }
+  for (let i=noms3d.length-1;i>=0;i--){ const c = noms3d[i]; c.t += dt/c.d; const k = c.t, zv = vague.position.z + 2;
+    const e = k*k; c.sp.position.set(c.x0 + (c.xc-c.x0)*e, 2 + Math.sin(k*Math.PI)*5 + e*4, 8 + (zv-8)*e);
+    c.sp.material.opacity = k > .85 ? (1-k)/.15 : 1;
+    if (k >= 1){ scene.remove(c.sp); c.sp.material.map.dispose(); c.sp.material.dispose(); noms3d.splice(i,1); confettis(6, c.sp.position.x, c.sp.position.y, c.sp.position.z+1, [0xb07bff,0xffffff], 4); } }
+  // défi méga tsunami
+  defiK += ((D.actif ? 1 : 0) - defiK) * Math.min(1, dt*1.5);
+  if (D.actif){ const reste = Math.max(0, (D.fin - now)/1000); $('tDefi').textContent = Math.ceil(reste); if (reste <= 0) finDefi(D.val >= D.obj); }
+  else if (DEFI_MIN > 0 && now > D.prochain){ if (S.dist > 20) lanceDefi(); else D.prochain = now + 20000; }
   // éclairs (double flash)
   if (t > prochainEclair){ eclairE = 1; setTimeout(()=>{ eclairE = .8; }, 140); prochainEclair = t + rnd(5,13); if (Math.random() < .6) sonTonnerre(); }
   eclairE *= Math.pow(.02, dt); cielU.eclair.value = eclairE; eclair.intensity = eclairE*6;
