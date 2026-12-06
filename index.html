@@ -457,10 +457,17 @@ const VCADEAUX = [[/rose/i,21],[/heart|c(œ|oe)ur/i,22],[/\bgg\b/i,23],[/ice ?cr
 const vBuf = {}, vFile = []; let vParle = false, vDernier = {}, vDerniereFois = 0, vChargee = false;
 function chargeVoix(){
   if (vChargee || !AC) return; vChargee = true;
-  for (let i=1;i<=28;i++) fetch(`voix/v${String(i).padStart(2,'0')}.mp3`).then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(buf=>{ vBuf[i]=buf; }).catch(()=>{});
+  for (let i=1;i<=28;i++) fetch(`voix/v${String(i).padStart(2,'0')}.mp3`).then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(buf=>{ vBuf[i]=buf; }).catch(e=>{ vErr = 'decode: '+(e&&e.name||e); });
+}
+let vErr = '';
+function joueVoixHtml(id){ // secours si WebAudio ne décode pas
+  if (MUET) return false;
+  const el = new Audio(`voix/v${String(id).padStart(2,'0')}.mp3`); el.volume = 1;
+  vParle = true; el.onended = el.onerror = () => { vParle = false; vDerniereFois = performance.now(); setTimeout(voixSuivante, 250); };
+  el.play().catch(e => { vErr = 'play: '+e.name; vParle = false; }); return true;
 }
 function joueVoix(id){
-  const a = audio(); if (!a || !vBuf[id]) return false;
+  const a = audio(); if (!a || !vBuf[id] || a.state !== 'running') return joueVoixHtml(id);
   const s = a.createBufferSource(); s.buffer = vBuf[id]; const g = a.createGain(); g.gain.value = 1.1;
   s.connect(g).connect(a.destination); vParle = true; master.gain.setTargetAtTime(.3, a.currentTime, .1);
   s.onended = () => { vParle = false; master.gain.setTargetAtTime(.55, a.currentTime, .3); vDerniereFois = performance.now(); setTimeout(voixSuivante, 250); };
@@ -547,7 +554,8 @@ function impact(){
 }
 
 // ---------- connexion TikFinity ----------
-const etat = $('etat'); if (P.has('debug')) etat.style.display = 'block';
+const etat = $('etat'); if (P.has('debug')) { etat.style.display = 'block'; setInterval(()=>{ let v = document.getElementById('etatVoix'); if (!v){ v = document.createElement('div'); v.id='etatVoix'; etat.after(v); v.style.cssText='position:fixed;left:50%;top:51%;transform:translateX(-50%);font:bold 20px sans-serif;padding:8px 14px;border-radius:12px;background:rgba(0,0,0,.8);z-index:9'; }
+  v.textContent = `voix : ${Object.keys(vBuf).length}/28 · son : ${AC ? AC.state : 'pas lancé'}${vParle ? ' · parle' : ''}${vErr ? ' · '+vErr : ''}`; }, 500); }
 if (P.has('nohud')) hud.style.display = 'none';
 function nomDe(d){ return d?.nickname || d?.uniqueId || d?.user?.nickname || d?.user?.uniqueId || 'quelqu\'un'; }
 function traite(ev, d){
