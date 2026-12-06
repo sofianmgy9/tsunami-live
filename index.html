@@ -264,13 +264,6 @@ function palmier(x, z, h){
 }
 palmier(-9.2, -6, 7.5); palmier(9.4, -5, 8.2); palmier(-9.6, 3, 8); palmier(9.6, 4, 7.2);
 
-// ---------- pluie ----------
-const NPLUIE = LITE ? 1200 : 2600, pluiePos = new Float32Array(NPLUIE*6);
-for (let i=0;i<NPLUIE;i++){ const x = rnd(-30,30), y = rnd(0,30), z = rnd(-25,12); pluiePos.set([x,y,z, x+.12,y+.7,z], i*6); }
-const pluieGeo = new THREE.BufferGeometry(); pluieGeo.setAttribute('position', new THREE.BufferAttribute(pluiePos,3));
-const pluie = new THREE.LineSegments(pluieGeo, new THREE.LineBasicMaterial({ color:0xa9c6e8, transparent:true, opacity:.32 }));
-scene.add(pluie);
-
 // ---------- la vague (profil qui s'enroule) ----------
 const PROFIL = [[-90,0],[-60,5],[-35,14],[-16,24],[-5,29.5],[2,31],[6.5,29.8],[9.2,26.5],[9.6,23.2],[8.2,21.4],[5.6,21.2],[3.4,19.4],[2.0,15.5],[1.2,10.5],[0.6,5.5],[0.3,2.2],[0,0]];
 const KV = 0.36;   // échelle → crête à ~11 m
@@ -434,20 +427,22 @@ function lanceNom(nom){ if (noms3d.length > 10) return;
 
 // ---------- sons (doux, synthétisés) ----------
 const MUET = P.has('muet');
-let AC = null, master = null, bruitBuf = null;
+let AC = null, master = null, bruitBuf = null, blancBuf = null;
 function audio(){
   if (MUET) return null;
   if (!AC) try { AC = new AudioContext(); master = AC.createGain(); master.gain.value = .55; master.connect(AC.destination);
     bruitBuf = AC.createBuffer(1, AC.sampleRate*2, AC.sampleRate); const d = bruitBuf.getChannelData(0); let b = 0;
-    for (let i=0;i<d.length;i++){ b = (b + .02*(Math.random()*2-1))/1.02; d[i] = b*3.5; }   // bruit brun (pluie/mer)
+    for (let i=0;i<d.length;i++){ b = (b + .02*(Math.random()*2-1))/1.02; d[i] = b*3.5; }   // bruit brun (mer)
+    blancBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const w = blancBuf.getChannelData(0); for (let i=0;i<w.length;i++) w[i] = Math.random()*2-1;   // bruit blanc (charleston, caisse claire)
     ambiance(); chargeVoix(); musiqueInit(); } catch(e){}
   if (AC && AC.state === 'suspended') AC.resume(); return AC;
 }
-function ambiance(){ // pluie + ressac en fond, très léger
+function ambiance(){ // ressac lointain : de la houle qui monte et retombe
   const src = AC.createBufferSource(); src.buffer = bruitBuf; src.loop = true;
-  const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900;
-  const g = AC.createGain(); g.gain.value = .07; src.connect(f).connect(g).connect(master); src.start();
-  const lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = .12; lg.gain.value = .035; lfo.connect(lg).connect(g.gain); lfo.start();
+  const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420;
+  const g = AC.createGain(); g.gain.value = .05; src.connect(f).connect(g).connect(master); src.start();
+  const lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = .09; lg.gain.value = .04; lfo.connect(lg).connect(g.gain); lfo.start();
+  const lf2 = AC.createOscillator(), l2 = AC.createGain(); lf2.frequency.value = .09; l2.gain.value = 220; lf2.connect(l2).connect(f.frequency); lf2.start();
 }
 function note(f, d, vol=.1, type='sine', retard=0){ const a = audio(); if (!a) return; const t = a.currentTime + retard;
   const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f;
@@ -548,41 +543,114 @@ setInterval(() => { if (!vParle && performance.now() - vDerniereFois > 60000) di
 setTimeout(() => audio(), 800);
 setTimeout(() => dire(15), 5000);
 
-// ---------- musique (composée en direct, monte quand la vague approche) ----------
+// ---------- musique (composée en direct, par couches qui s'ajoutent quand la vague approche) ----------
+// 8 mesures en La mineur : Am – F – C – G – Am – F – G – E (le Mi majeur fait monter la tension avant de reboucler)
+// calme : nappe + arpège · vague qui approche : basse, batterie, puis mélodie · danger / défi : tout + toms, montées, tempo plus rapide
 const MUSIQUE = !P.has('nomusique');
-let musG = null, percG = null, musT = 0, musPas = 0;
-const PAS = 60/92/2;                                        // croches à 92 bpm
-const ACC = [[57,60,64],[53,57,60],[48,52,55],[55,59,62]];   // La m – Fa – Do – Sol
 const mf = m => 440*Math.pow(2,(m-69)/12);
+const GRILLE = [
+  { acc:[57,60,64], b:45 }, { acc:[57,60,65], b:41 }, { acc:[55,60,64], b:48 }, { acc:[55,59,62], b:43 },
+  { acc:[57,60,64], b:45 }, { acc:[57,60,65], b:41 }, { acc:[55,59,62], b:43 }, { acc:[56,59,64], b:40 },
+];
+// la mélodie (le « refrain » du live) : [pas de 16e, note midi, durée en 16e]
+const MELO = [
+  [[0,69,2],[2,72,2],[4,76,3],[7,74,1],[8,72,2],[10,69,6]],
+  [[0,77,3],[3,76,1],[4,72,2],[6,69,2],[8,72,6],[14,74,2]],
+  [[0,76,2],[2,79,2],[4,76,2],[6,72,2],[8,74,4],[12,72,2],[14,71,2]],
+  [[0,74,6],[6,71,2],[8,67,6],[14,71,2]],
+  [[0,69,2],[2,72,2],[4,76,3],[7,74,1],[8,72,2],[10,76,2],[12,81,4]],
+  [[0,77,2],[2,81,2],[4,79,2],[6,77,2],[8,76,4],[12,72,4]],
+  [[0,74,2],[2,76,2],[4,79,4],[8,76,2],[10,74,2],[12,71,4]],
+  [[0,68,4],[4,71,4],[8,76,6],[14,75,2]],
+];
+let musG = null, busPad = null, busRev = null, busDel = null, musT = 0, musPas = 0, PAS = 60/96/4, inten = 0, I = 0;
+function impulsion(sec, dec){ const n = AC.sampleRate*sec, b = AC.createBuffer(2, n, AC.sampleRate);
+  for (let c=0;c<2;c++){ const d = b.getChannelData(c); for (let i=0;i<n;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/n, dec); } return b; }
 function musiqueInit(){
   if (!MUSIQUE || !AC || musG) return;
-  musG = AC.createGain(); musG.gain.value = 0; musG.connect(master); musG.gain.setTargetAtTime(.55, AC.currentTime, 2.5);
-  percG = AC.createGain(); percG.gain.value = 0; percG.connect(musG);
+  // chaîne : instruments → (bus) → compresseur → volume musique → master
+  const comp = AC.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3.5; comp.attack.value = .006; comp.release.value = .2;
+  musG = AC.createGain(); musG.gain.value = 0; comp.connect(musG).connect(master); musG.gain.setTargetAtTime(.6, AC.currentTime, 2.5);
+  musG.entree = comp;
+  // nappe + arpège passent par un bus qui « respire » sur la grosse caisse (effet pompe)
+  busPad = AC.createGain(); busPad.connect(comp);
+  // réverbe
+  const rev = AC.createConvolver(); rev.buffer = impulsion(2.6, 2.8); busRev = AC.createGain(); busRev.gain.value = .9; busRev.connect(rev).connect(comp);
+  // écho (3 doubles-croches) filtré
+  const del = AC.createDelay(1), fb = AC.createGain(), lp = AC.createBiquadFilter(); del.delayTime.value = 60/96/4*3; fb.gain.value = .32; lp.type = 'lowpass'; lp.frequency.value = 2600;
+  busDel = AC.createGain(); busDel.gain.value = 1; busDel.connect(del); del.connect(lp).connect(fb).connect(del); lp.connect(comp); lp.connect(busRev);
   musT = AC.currentTime + .3; setInterval(planifie, 100);
 }
 function env(g, t, a, v, d){ g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t+a); g.gain.exponentialRampToValueAtTime(.0001, t+a+d); }
-function pad(f, t, d){ const g = AC.createGain(), lp = AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value = 900;
-  [0,-6,6].forEach(c => { const o = AC.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = c; o.connect(lp); o.start(t); o.stop(t+d+.5); });
-  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.03, t+1.2); g.gain.setValueAtTime(.03, t+d-.6); g.gain.linearRampToValueAtTime(0, t+d+.4);
-  lp.connect(g).connect(musG); }
-function pluck(f, t, v){ const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = f; env(g, t, .005, v, .45); o.connect(g).connect(musG); o.start(t); o.stop(t+.5); }
-function basse(f, t, d){ const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f; env(g, t, .02, .14, d); o.connect(g).connect(musG); o.start(t); o.stop(t+d+.1); }
-function kick(t){ const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t+.14); env(g, t, .003, .55, .28); o.connect(g).connect(percG); o.start(t); o.stop(t+.35); }
-function bruit(t, type, f, v, d){ const s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = bruitBuf; fl.type = type; fl.frequency.value = f; env(g, t, .002, v, d); s.connect(fl).connect(g).connect(percG); s.start(t, Math.random()); s.stop(t+d+.05); }
+function vers(node, sec, rev=0, del=0){ node.connect(sec); if (rev) { const g = AC.createGain(); g.gain.value = rev; node.connect(g).connect(busRev); } if (del) { const g = AC.createGain(); g.gain.value = del; node.connect(g).connect(busDel); } }
+function nappe(f, t, d, v){ const g = AC.createGain(), lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2;
+  lp.frequency.setValueAtTime(500, t); lp.frequency.linearRampToValueAtTime(500 + 1400*I, t+d*.6); lp.frequency.linearRampToValueAtTime(600, t+d);
+  [-9,0,9].forEach(c => { const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = c; o.connect(lp); o.start(t); o.stop(t+d+.6); });
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v, t+.9); g.gain.setValueAtTime(v, t+d-.4); g.gain.linearRampToValueAtTime(0, t+d+.5);
+  lp.connect(g); vers(g, busPad, .5); }
+function arpege(f, t, v){ const o = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain(), lp = AC.createBiquadFilter();
+  o.type = 'square'; o2.type = 'triangle'; o.frequency.value = f; o2.frequency.value = f*2; lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(1500 + 2200*I, t); lp.frequency.exponentialRampToValueAtTime(600, t+.25);
+  env(g, t, .004, v, .32); o.connect(lp); o2.connect(lp); lp.connect(g); vers(g, busPad, .25, .35); o.start(t); o2.start(t); o.stop(t+.4); o2.stop(t+.4); }
+function basse(f, t, d, v=.2){ const o = AC.createOscillator(), s = AC.createOscillator(), g = AC.createGain(), lp = AC.createBiquadFilter();
+  o.type = 'sine'; s.type = 'sawtooth'; o.frequency.value = f; s.frequency.value = f; lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(300 + 500*I, t); lp.frequency.exponentialRampToValueAtTime(140, t+d);
+  const gs = AC.createGain(); gs.gain.value = .35; s.connect(gs).connect(lp); o.connect(lp);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t+.01); g.gain.setValueAtTime(v, t+d*.7); g.gain.exponentialRampToValueAtTime(.0001, t+d);
+  lp.connect(g).connect(musG.entree); o.start(t); s.start(t); o.stop(t+d+.05); s.stop(t+d+.05); }
+function lead(m, t, d){ const f = mf(m), g = AC.createGain(), lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 4;
+  lp.frequency.setValueAtTime(1200, t); lp.frequency.linearRampToValueAtTime(3200 + 1500*I, t+.04); lp.frequency.exponentialRampToValueAtTime(1500, t+d);
+  const vib = AC.createOscillator(), vg = AC.createGain(); vib.frequency.value = 5.5; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(d > .4 ? 9 : 0, t+d);
+  vib.connect(vg);
+  [-7,7].forEach(c => { const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = c; vg.connect(o.detune); o.connect(lp); o.start(t); o.stop(t+d+.3); });
+  const o3 = AC.createOscillator(); o3.type = 'square'; o3.frequency.value = f/2; const g3 = AC.createGain(); g3.gain.value = .3; o3.connect(g3).connect(lp); o3.start(t); o3.stop(t+d+.3);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.075, t+.015); g.gain.setValueAtTime(.06, t+d*.8); g.gain.exponentialRampToValueAtTime(.0001, t+d+.25);
+  lp.connect(g); vers(g, musG.entree, .35, .3); vib.start(t); vib.stop(t+d+.3); }
+function kick(t, v=.9){ const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t+.12);
+  env(g, t, .002, v, .32); o.connect(g).connect(musG.entree); o.start(t); o.stop(t+.4);
+  bruitBlanc(t, 'highpass', 3000, .12*v, .012);   // petit clic d'attaque
+  busPad.gain.setValueAtTime(.35, t); busPad.gain.linearRampToValueAtTime(1, t+PAS*3); }   // la nappe « respire »
+function bruitBlanc(t, type, f, v, d, rev=0){ const s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = blancBuf; fl.type = type; fl.frequency.value = f;
+  env(g, t, .001, v, d); s.connect(fl).connect(g); vers(g, musG.entree, rev); s.start(t, Math.random()*.5); s.stop(t+d+.05); }
+function caisse(t, v=.32){ bruitBlanc(t, 'bandpass', 1900, v, .16, .35); bruitBlanc(t, 'highpass', 5000, v*.4, .09);
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(150, t+.08);
+  env(g, t, .002, v*.6, .1); o.connect(g).connect(musG.entree); o.start(t); o.stop(t+.15); }
+function tom(t, f){ const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f*.55, t+.25);
+  env(g, t, .002, .35, .3); o.connect(g); vers(g, musG.entree, .3); o.start(t); o.stop(t+.35); }
+function montee(t, d){ const s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = blancBuf; s.loop = true;
+  fl.type = 'bandpass'; fl.Q.value = 3; fl.frequency.setValueAtTime(400, t); fl.frequency.exponentialRampToValueAtTime(7000, t+d);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t+d); g.gain.linearRampToValueAtTime(0, t+d+.05);
+  s.connect(fl).connect(g); vers(g, musG.entree, .4); s.start(t); s.stop(t+d+.1); }
 function planifie(){
-  if (!AC || AC.state !== 'running') return;
-  const proche = Math.max(0, Math.min(1, 1 - S.dist/45)), panique = S.dist < 15;
-  percG.gain.setTargetAtTime(.12 + proche*.88, AC.currentTime, .6);
+  if (!AC || AC.state !== 'running' || !musG) return;
+  // intensité visée : 0 = calme, 1 = la vague est sur nous (ou défi en cours)
+  const cible = Math.max(Math.max(0, Math.min(1, 1 - (S.dist - 8)/45)), D.actif ? .95 : 0);
   while (musT < AC.currentTime + .4){
-    const p = musPas, acc = ACC[Math.floor(p/16) % 4], t = musT;
-    if (p%16 === 0) acc.forEach(m => pad(mf(m-12), t, PAS*16));
-    if (p%8 === 0) basse(mf(acc[0]-24), t, PAS*(panique ? 2 : 7));
-    if (panique && p%2 === 0 && p%8 !== 0) basse(mf(acc[0]-24), t, PAS*1.5);
-    if (p%2 === 0) pluck(mf(acc[(p/2)%3] + 12 + (p%8 === 6 ? 12 : 0)), t, .045);
-    if (p%4 === 0) kick(t);
-    if (p%8 === 4) bruit(t, 'bandpass', 1800, .22, .14);
-    bruit(t, 'highpass', 7000, p%2 ? .025 : .05, .035);
-    if (panique) bruit(t + PAS/2, 'highpass', 7000, .03, .03);
+    const p = musPas, pas = p % 16, mes = Math.floor(p/16) % 8, G = GRILLE[mes], t = musT;
+    if (pas === 0){ inten += (cible - inten) * .6; I = inten;                  // on change de « couche » en début de mesure, pas au milieu
+      PAS = 60/(96 + 22*Math.max(0, I-.5)*2)/4; }                              // le tempo accélère quand ça chauffe
+    const panique = I > .82;
+    // nappe (toujours) — plus discrète quand la batterie est là
+    if (pas === 0) G.acc.forEach(m => nappe(mf(m-12), t, PAS*16, .022 - .008*I));
+    // arpège : croches au calme, doubles-croches ensuite
+    const tonsArp = [G.acc[0], G.acc[1], G.acc[2], G.acc[0]+12, G.acc[2], G.acc[1]];
+    if (I > .45 || pas % 2 === 0) arpege(mf(tonsArp[(I > .45 ? pas : pas/2) % tonsArp.length] + 12), t, .05 + .01*I);
+    // basse
+    if (I < .25){ if (pas === 0 || pas === 10) basse(mf(G.b), t, PAS*(pas ? 5 : 9), .085); }
+    else if (I < .6){ if (pas % 4 === 0 || pas === 14) basse(mf(G.b + (pas === 8 ? 12 : 0)), t, PAS*(pas === 14 ? 2 : 3.5)); }
+    else if (pas % 2 === 0) basse(mf(G.b + (pas % 4 === 2 ? 12 : 0)), t, PAS*1.6, .19);
+    // batterie
+    if (I > .15 && pas % 4 === 0) kick(t, .6 + .35*I);
+    if (I > .15 && I < .4 && pas === 10) kick(t, .45);
+    if (I > .35 && (pas === 4 || pas === 12)) caisse(t);
+    if (I > .12 && (pas % 2 === 0 || I > .6)) bruitBlanc(t, 'highpass', 8000, (pas % 4 === 2 ? .07 : .035)*(.6+.4*I), .03);
+    if (I > .7 && pas % 4 === 2) bruitBlanc(t, 'highpass', 7000, .05, .18);          // charleston ouvert
+    // mélodie
+    if (I > .4) for (const [st, m, d] of MELO[mes]) if (st === pas) lead(m + (panique && mes >= 4 ? 12 : 0), t, PAS*d);
+    // danger : toms qui roulent + montée de bruit avant le retour au début
+    if (panique && mes % 2 === 1 && pas >= 12) tom(t, [200,170,140,110][pas-12]);
+    if ((panique || D.actif) && mes === 7 && pas === 0) montee(t, PAS*16);
+    if (I > .35 && mes === 7 && pas >= 12) caisse(t, .2 + (pas-12)*.05);            // roulement de caisse en fin de boucle
     musPas++; musT += PAS;
   }
 }
@@ -805,11 +873,6 @@ function boucle(now){
   // mer
   { const p = mer.geometry.attributes.position.array; for (let i=0;i<p.length;i+=3){ const x = merBase[i], y = merBase[i+1]; p[i+2] = Math.sin(x*.09+t*1.2)*.45 + Math.cos(y*.11+t*.9)*.35 + Math.sin((x+y)*.2+t*2)*.12; }
     mer.geometry.attributes.position.needsUpdate = true; if (Math.floor(t*10) !== Math.floor((t-dt)*10)) mer.geometry.computeVertexNormals(); }
-  // pluie
-  { const p = pluiePos; for (let i=0;i<NPLUIE;i++){ const o = i*6; let y = p[o+1] - 26*dt, x = p[o] - 3*dt;
-      if (y < 0){ y = 30; x = rnd(-30,30); p[o+2] = rnd(-25,12); }
-      p[o] = x; p[o+1] = y; p[o+3] = x+.12; p[o+4] = y+.7; p[o+5] = p[o+2]; }
-    pluieGeo.attributes.position.needsUpdate = true; }
   // palmes au vent
   palmes.forEach((f,i) => f.rotation.x = -1.1 + Math.sin(t*2.2 + i)*.12);
   // briques qui tombent
