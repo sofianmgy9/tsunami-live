@@ -382,18 +382,40 @@ function lanceCoeurs(n){ for (let i=0;i<Math.min(n,8);i++){ const sp = new THREE
   sp.position.set(rnd(-1.5,1.5), rnd(1.5,2.5), 2); sp.scale.setScalar(rnd(.9,1.5)); scene.add(sp);
   coeurs.push({ sp, t:0, x0:sp.position.x, xc:rnd(-9,9), d:rnd(1.1,1.6) }); } }
 
-// ---------- sons (WebAudio, synthétisés) ----------
-let AC = null;
-function audio(){ if (!AC) try { AC = new AudioContext(); } catch(e){} if (AC && AC.state === 'suspended') AC.resume(); return AC; }
-function bip(f, d, type='sine', vol=.25, glisse=0){ const a = audio(); if (!a) return; const o = a.createOscillator(), g = a.createGain();
-  o.type = type; o.frequency.setValueAtTime(f, a.currentTime); if (glisse) o.frequency.exponentialRampToValueAtTime(glisse, a.currentTime+d);
-  g.gain.setValueAtTime(vol, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime+d); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+d); }
-const sonBrique = () => { bip(160,.25,'square',.2,60); setTimeout(()=>bip(523,.15,'triangle',.2),120); setTimeout(()=>bip(784,.25,'triangle',.2),230); };
-const sonCadeau = () => [523,659,784,1047].forEach((f,i)=>setTimeout(()=>bip(f,.3,'triangle',.22),i*90));
-const sonMega = () => { [392,523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>bip(f,.45,'sawtooth',.14),i*110)); setTimeout(()=>bip(80,1.2,'sine',.5,30),700); };
-const sonVague = () => bip(90,1.4,'sawtooth',.18,35);
-const sonSirene = () => { bip(880,.35,'square',.05,660); setTimeout(()=>bip(660,.35,'square',.05,880),350); };
-const sonNiveau = () => [262,330,392,523,659,784,1047].forEach((f,i)=>setTimeout(()=>bip(f,.35,'triangle',.2),i*80));
+// ---------- sons (doux, synthétisés) ----------
+const MUET = P.has('muet');
+let AC = null, master = null, bruitBuf = null;
+function audio(){
+  if (MUET) return null;
+  if (!AC) try { AC = new AudioContext(); master = AC.createGain(); master.gain.value = .55; master.connect(AC.destination);
+    bruitBuf = AC.createBuffer(1, AC.sampleRate*2, AC.sampleRate); const d = bruitBuf.getChannelData(0); let b = 0;
+    for (let i=0;i<d.length;i++){ b = (b + .02*(Math.random()*2-1))/1.02; d[i] = b*3.5; }   // bruit brun (pluie/mer)
+    ambiance(); } catch(e){}
+  if (AC && AC.state === 'suspended') AC.resume(); return AC;
+}
+function ambiance(){ // pluie + ressac en fond, très léger
+  const src = AC.createBufferSource(); src.buffer = bruitBuf; src.loop = true;
+  const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900;
+  const g = AC.createGain(); g.gain.value = .07; src.connect(f).connect(g).connect(master); src.start();
+  const lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = .12; lg.gain.value = .035; lfo.connect(lg).connect(g.gain); lfo.start();
+}
+function note(f, d, vol=.1, type='sine', retard=0){ const a = audio(); if (!a) return; const t = a.currentTime + retard;
+  const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t+.015); g.gain.exponentialRampToValueAtTime(.0005, t+d);
+  o.connect(g).connect(master); o.start(t); o.stop(t+d+.05); }
+function souffle(d, vol=.25, f0=600, f1=150, retard=0){ const a = audio(); if (!a) return; const t = a.currentTime + retard;
+  const s = a.createBufferSource(); s.buffer = bruitBuf; const f = a.createBiquadFilter(); f.type = 'lowpass';
+  f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t+d);
+  const g = a.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t+d*.2); g.gain.exponentialRampToValueAtTime(.001, t+d);
+  s.connect(f).connect(g).connect(master); s.start(t); s.stop(t+d+.1); }
+const bip = (f, d, type, vol) => note(f, d, Math.min(vol||.1, .1), 'sine');            // compat
+const sonBrique = () => { note(110, .25, .18); souffle(.18, .12, 1200, 300); note(784, .5, .05, 'triangle', .1); note(1047, .6, .04, 'triangle', .18); };
+const sonCadeau = () => [784, 988, 1175, 1568].forEach((f,i) => note(f, .9, .05, 'triangle', i*.07));
+const sonMega   = () => { [523,659,784,1047,1319,1568].forEach((f,i) => note(f, 1.2, .05, 'triangle', i*.08)); note(65, 1.4, .2); souffle(1.2, .15, 2000, 200, .3); };
+const sonVague  = () => { souffle(2.2, .45, 1500, 120); note(45, 1.8, .2); };
+const sonSirene = () => { note(55, .35, .16); note(55, .3, .12, 'sine', .28); };          // battement de cœur grave
+const sonNiveau = () => [523,659,784,1047,1319].forEach((f,i) => note(f, 1, .05, 'triangle', i*.09));
+const sonTonnerre = () => souffle(2.6, .3, 400, 60, .3);
 
 // ---------- HUD ----------
 const $ = id => document.getElementById(id);
@@ -560,7 +582,7 @@ function boucle(now){
   $('danger').style.display = S.dist < 15 ? 'block' : 'none';
   $('regles').style.visibility = (popOccupe) ? 'hidden' : 'visible';
   $('titre').style.visibility = S.dist < 15 ? 'hidden' : 'visible';
-  if (S.dist < 15 && Math.floor(t/1.4) !== Math.floor((t-dt)/1.4)) sonSirene();
+  if (S.dist < 15 && Math.floor(t/1.1) !== Math.floor((t-dt)/1.1)) sonSirene();
   secousse = Math.max(secousse, proche*.45);
   // cœurs
   for (let i=coeurs.length-1;i>=0;i--){ const c = coeurs[i]; c.t += dt/c.d; const k = c.t;
@@ -569,7 +591,7 @@ function boucle(now){
     c.sp.material.opacity = k > .85 ? (1-k)/.15 : 1;
     if (k >= 1){ scene.remove(c.sp); c.sp.material.dispose(); coeurs.splice(i,1); confettis(3, c.sp.position.x, c.sp.position.y, c.sp.position.z+1, [0xff3b5c,0xffffff], 3); } }
   // éclairs (double flash)
-  if (t > prochainEclair){ eclairE = 1; setTimeout(()=>{ eclairE = .8; }, 140); prochainEclair = t + rnd(5,13); if (Math.random() < .6) setTimeout(()=>bip(55,2.2,'sawtooth',.12,28), 400); }
+  if (t > prochainEclair){ eclairE = 1; setTimeout(()=>{ eclairE = .8; }, 140); prochainEclair = t + rnd(5,13); if (Math.random() < .6) sonTonnerre(); }
   eclairE *= Math.pow(.02, dt); cielU.eclair.value = eclairE; eclair.intensity = eclairE*6;
   // Abdel
   anim.saut = Math.max(0, anim.saut - dt*1.4); anim.joie = Math.max(0, anim.joie - dt); anim.peur = Math.max(0, anim.peur - dt);
