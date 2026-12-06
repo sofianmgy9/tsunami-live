@@ -15,17 +15,24 @@ canvas{display:block}
 #hud{position:fixed;left:50%;top:50%;width:1080px;height:1920px;transform-origin:center;pointer-events:none}
 .ombre{text-shadow:0 4px 0 #000,0 0 18px rgba(0,0,0,.8)}
 /* zone sûre TikTok : sous la barre du haut (≈200 px), au-dessus du chat (≈1200 px) */
-#haut{position:absolute;top:190px;left:0;right:0;text-align:center}
-#dist{display:inline-flex;align-items:baseline;gap:18px;font-size:88px;font-weight:900;line-height:1;padding:8px 44px 12px;border-radius:40px;background:rgba(0,40,70,.78);border:7px solid var(--bleu);box-shadow:0 0 40px rgba(42,212,255,.45)}
-#dist small{font-size:36px;opacity:.9}
-#dist.danger{border-color:#fff;background:rgba(200,0,30,.9);box-shadow:0 0 70px rgba(255,0,40,.9);animation:clign .35s infinite alternate}
-@keyframes clign{to{transform:scale(1.07)}}
-#cartes{position:absolute;top:316px;left:30px;right:30px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+/* jauge de menace : la vague avance sur une piste vers Abdel */
+#menace{position:absolute;top:186px;left:30px;right:30px;padding:10px 24px 16px;border-radius:30px;background:rgba(0,40,70,.82);border:6px solid var(--bleu);box-shadow:0 0 40px rgba(42,212,255,.45)}
+#menace .titre{display:flex;align-items:baseline;justify-content:space-between;font-weight:900;white-space:nowrap}
+#lMen{font-size:36px}
+#nDist{font-size:66px;line-height:1}
+.piste{position:relative;height:40px;margin-top:6px;border-radius:20px;background:rgba(0,0,0,.55);border:3px solid #fff}
+.piste i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:17px;background:linear-gradient(90deg,#0a6fa8,#2ad4ff);transition:width .4s}
+#pVague{position:absolute;top:50%;left:0;font-size:46px;transform:translate(-50%,-52%);transition:left .4s}
+.piste .abdel{position:absolute;right:-6px;top:50%;transform:translateY(-52%);font-size:30px;font-weight:900;padding:2px 12px;border-radius:14px;background:var(--or);color:#2a1600;text-shadow:none}
+#menace.danger{border-color:#fff;background:rgba(200,0,30,.92);box-shadow:0 0 70px rgba(255,0,40,.9);animation:clign .35s infinite alternate}
+#menace.danger .piste i{background:linear-gradient(90deg,#ff3b5c,#fff)}
+@keyframes clign{to{transform:scale(1.03)}}
+#cartes{position:absolute;top:336px;left:30px;right:30px;display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
 .carte{padding:12px 16px 14px;border-radius:26px;background:rgba(5,15,30,.55);border:5px solid rgba(255,255,255,.85);min-height:128px}
-.carte h3{font-size:26px;font-weight:900;letter-spacing:.5px;white-space:nowrap}
+.carte h3{font-size:28px;font-weight:900;letter-spacing:.5px;white-space:nowrap}
+.carte h3 b{float:right;font-size:34px}
 .carte .gros{font-size:44px;font-weight:900;line-height:1.05;margin-top:4px;white-space:nowrap}
 .carte .petit{font-size:22px;font-weight:700;opacity:.9;margin-top:6px;white-space:nowrap}
-#cAbo{border-color:#ff4d8a;background:linear-gradient(160deg,rgba(255,45,111,.85),rgba(255,122,61,.8))}
 #cDigue{border-color:#ffd9a8}
 #cTop{border-color:var(--or);background:rgba(50,30,0,.78)}
 #cTop h3{color:var(--or)}
@@ -34,28 +41,29 @@ canvas{display:block}
 .barre{margin-top:8px;height:24px;border-radius:15px;background:rgba(0,0,0,.55);overflow:hidden;border:3px solid #fff}
 .barre i{display:block;height:100%;width:0;transition:width .6s}
 #bDigue i{background:linear-gradient(90deg,#c9a06a,#ffe0a8)}
-#bAbo i{background:linear-gradient(90deg,#fff,#ffe36a)}
 #likes,#defi{position:absolute;top:512px;left:30px;right:30px;padding:8px 22px 10px;border-radius:28px;background:rgba(60,0,20,.72);border:5px solid #ff6b8b}
 #likes .lab,#defi .lab{font-size:30px;font-weight:900;white-space:nowrap}
 #bLikes,#bDefi{height:20px}
 #defi{display:none;background:rgba(120,0,20,.9);border-color:#fff;box-shadow:0 0 50px rgba(255,0,40,.8);animation:pulse .6s infinite}
 #bDefi i{background:linear-gradient(90deg,#2ad4ff,#fff)}
 #bLikes i{background:linear-gradient(90deg,#ff3b5c,#ff9bb0)}
-#regles{position:absolute;top:606px;left:0;right:0;text-align:center}
-.regle{display:inline-block;font-size:38px;font-weight:900;padding:10px 30px;border-radius:34px;border:6px solid #fff;white-space:nowrap;animation:pulse 1.4s infinite}
-.regle.abo{background:linear-gradient(90deg,#ff2d6f,#ff7a3d)}
-.regle.cad{background:linear-gradient(90deg,#ffb800,#ffe066);color:#2a1600;text-shadow:none}
-.regle.like{background:linear-gradient(90deg,#e0003c,#ff6b8b)}
-.regle.part{background:linear-gradient(90deg,#0a8fd8,#2ad4ff)}
-.regle.chat{background:linear-gradient(90deg,#6a2cff,#b07bff)}
+/* les 4 façons d'aider, toujours visibles */
+#regles{position:absolute;top:598px;left:30px;right:30px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.r{padding:8px 6px 10px;border-radius:22px;border:4px solid #fff;text-align:center;font-size:30px;font-weight:900;white-space:nowrap}
+.r small{display:block;font-size:19px;font-weight:700;margin-top:2px}
+.r.like{background:linear-gradient(160deg,#e0003c,#ff6b8b)}
+.r.chat{background:linear-gradient(160deg,#6a2cff,#b07bff)}
+.r.abo{background:linear-gradient(160deg,#ff2d6f,#ff7a3d)}
+.r.cad{background:linear-gradient(160deg,#ffb800,#ffe066);color:#2a1600;text-shadow:none}
+.r.flash{animation:pulse .5s 2}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 #fil{display:none}
-#pop{position:absolute;top:320px;z-index:2;left:0;right:0;text-align:center}
-.pop{display:inline-flex;align-items:center;gap:26px;text-align:center;padding:26px 50px;border-radius:44px;font-weight:900;animation:boum .5s cubic-bezier(.2,1.6,.4,1);max-width:1030px}
+#pop{position:absolute;top:740px;z-index:2;left:0;right:0;text-align:center}
+.pop{display:inline-flex;align-items:center;gap:22px;text-align:center;padding:18px 40px;border-radius:38px;font-weight:900;animation:boum .5s cubic-bezier(.2,1.6,.4,1);max-width:1030px}
 .pop .txt{min-width:0;max-width:930px}
-.pop .ava{width:136px;height:136px;flex:none;border-radius:50%;border:6px solid #fff;object-fit:cover;background:#123}
-.pop .nom{font-size:80px;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pop .act{font-size:48px;display:block;margin-top:8px}
+.pop .ava{width:108px;height:108px;flex:none;border-radius:50%;border:6px solid #fff;object-fit:cover;background:#123}
+.pop .nom{font-size:62px;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pop .act{font-size:38px;display:block;margin-top:6px}
 .pop.abo{background:linear-gradient(135deg,#ff2d6f,#ff7a3d);border:9px solid #fff;box-shadow:0 0 60px rgba(255,45,111,.8)}
 .pop.cad{background:linear-gradient(135deg,#ffb800,#fff1a8);color:#2a1600;text-shadow:none;border:9px solid #fff;box-shadow:0 0 60px rgba(255,200,0,.8)}
 .pop.mega{background:linear-gradient(135deg,#ff00c8,#ffd84a,#2ad4ff);color:#fff;border:11px solid #fff;transform:scale(1.08);box-shadow:0 0 90px rgba(255,255,255,.8)}
@@ -63,7 +71,7 @@ canvas{display:block}
 .pop.alerte{background:rgba(160,0,25,.94);border:9px solid #fff}
 @keyframes boum{from{transform:scale(.2);opacity:0}}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
-#danger{position:absolute;top:606px;left:0;right:0;text-align:center;display:none}
+#danger{position:absolute;top:600px;left:0;right:0;text-align:center;display:none}
 #danger div{display:inline-block;white-space:nowrap;font-size:48px;font-weight:900;padding:20px 44px;border-radius:34px;background:#e0002a;border:8px solid #fff;box-shadow:0 0 70px rgba(255,0,40,.9);animation:clign .3s infinite alternate}
 #vignette{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,0,40,0) 40%,rgba(255,0,40,.8) 100%)}
 #etat{position:fixed;left:50%;top:46%;transform:translateX(-50%);font:bold 22px Montserrat,sans-serif;padding:10px 18px;border-radius:14px;background:rgba(0,0,0,.8);border:3px solid #fff;display:none;z-index:9}
@@ -73,15 +81,22 @@ canvas{display:block}
 <div id="scene"></div>
 <div id="flash"></div><div id="vignette"></div>
 <div id="hud">
-  <div id="haut"><div id="dist" class="ombre"><small>🌊 VAGUE À</small><span id="nDist">60 m</span></div></div>
+  <div id="menace" class="ombre">
+    <div class="titre"><span id="lMen">🌊 LA VAGUE ARRIVE SUR ABDEL</span><b id="nDist">60 m</b></div>
+    <div class="piste"><i id="remplit"></i><span id="pVague">🌊</span><span class="abdel">ABDEL</span></div>
+  </div>
   <div id="cartes">
-    <div class="carte ombre" id="cAbo"><h3>➕ OBJECTIF ABOS</h3><div class="gros" id="nAbo">0 / 10</div><div class="barre" id="bAbo"><i></i></div></div>
-    <div class="carte ombre" id="cDigue"><h3>🧱 DIGUE <span id="matDigue">BRIQUE</span></h3><div class="gros" id="nDigue">0 / 20</div><div class="barre" id="bDigue"><i></i></div><div class="petit" id="niv">ensuite : PIERRE</div></div>
-    <div class="carte ombre" id="cTop"><h3>🏆 SAUVEURS</h3><ul id="top"><li>sois le 1er 🎁</li></ul></div>
+    <div class="carte ombre" id="cDigue"><h3>🧱 DIGUE EN <span id="matDigue">BRIQUE</span> <b id="nDigue">0 / 20</b></h3><div class="barre" id="bDigue"><i></i></div><div class="petit" id="niv">digue finie = niveau suivant : PIERRE</div></div>
+    <div class="carte ombre" id="cTop"><h3>🏆 TOP SAUVEURS</h3><ul id="top"><li>sois le 1er 🎁</li></ul></div>
   </div>
   <div id="likes"><div class="lab ombre">❤️ <span id="nLikes">0 / 500</span> LIKES → 🌊 SUPER RECUL</div><div class="barre" id="bLikes"><i></i></div></div>
   <div id="defi"><div class="lab ombre">🌊 MÉGA TSUNAMI ❤️💬🎁 <span id="nDefi">0 / 400</span> · ⏱ <span id="tDefi">45</span> s</div><div class="barre" id="bDefi"><i></i></div></div>
-  <div id="regles"><div class="regle ombre abo" id="regle">➕ ABONNE-TOI = 🧱 TON NOM GRAVÉ</div></div>
+  <div id="regles">
+    <div class="r like ombre" id="rLike">❤️ LIKE<small>elle recule</small></div>
+    <div class="r chat ombre" id="rChat">💬 COMMENTE<small>elle recule</small></div>
+    <div class="r abo ombre" id="rAbo">➕ ABONNE-TOI<small>1 brique à ton nom</small></div>
+    <div class="r cad ombre" id="rCad">🎁 CADEAU<small>gros recul</small></div>
+  </div>
   <div id="danger"><div class="ombre">⚠️ LIKEZ VITE ❤️ ELLE ARRIVE !</div></div>
   <div id="fil"></div>
   <div id="pop"></div>
@@ -472,10 +487,11 @@ function ecrit(id, v, prop='textContent'){ const k = id+prop; if (_hc[k] === v) 
 function largeur(id, pc){ const k = id+'w', v = Math.min(100, pc).toFixed(1)+'%'; if (_hc[k] === v) return; _hc[k] = v; $(id).firstElementChild.style.width = v; }
 function dessineHud(){
   ecrit('nDist', S.dist < 1.5 ? `${Math.max(1,Math.round(S.dist*100))} cm` : `${Math.round(S.dist)} m`);
-  ecrit('dist', S.dist < 15 ? 'ombre danger' : 'ombre', 'className');
-  ecrit('nAbo', `${S.abos} / ${S.objAbo}`); largeur('bAbo', S.abos/S.objAbo*100);
+  ecrit('menace', S.dist < 15 ? 'ombre danger' : 'ombre', 'className');
+  ecrit('lMen', S.dist < 15 ? '⚠️ ELLE VA TOUCHER ABDEL !' : '🌊 LA VAGUE ARRIVE SUR ABDEL');
+  { const pc = Math.max(2, Math.min(92, (1 - S.dist/95)*92)).toFixed(1) + '%'; if (_hc.pv !== pc){ _hc.pv = pc; $('pVague').style.left = pc; $('remplit').style.width = pc; } }
   ecrit('nDigue', `${S.briques} / ${S.objDigue}`); ecrit('matDigue', mat().nom);
-  ecrit('niv', S.niveau < MATS.length ? `ensuite : ${MATS[S.niveau].nom}` : 'niveau MAX 💎');
+  ecrit('niv', S.niveau < MATS.length ? `digue finie = niveau suivant : ${MATS[S.niveau].nom}` : 'digue au niveau MAX 💎');
   largeur('bDigue', S.briques/S.objDigue*100);
   ecrit('nLikes', `${S.likes} / ${LIKE_OBJ}`); largeur('bLikes', S.likes/LIKE_OBJ*100);
   // top 3 sans trier tout le monde (des milliers de likeurs pendant un gros live)
@@ -656,6 +672,8 @@ function planifie(){
 }
 
 // ---------- règles du jeu ----------
+const _pr = {};
+function pulseRegle(id){ const now = performance.now(); if (now - (_pr[id]||0) < 1200) return; _pr[id] = now; const e = $(id); e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash'); }
 function repousse(m){ S.dist = Math.min(95, S.dist + m); }
 // ---------- classement : tout le monde peut y entrer (likes, commentaires, partages, abos, cadeaux) ----------
 const PTS = { like:1, chat:3, partage:30, abo:50, diamant:20 };
@@ -668,6 +686,7 @@ function points(nom, n){
   }
 }
 function onAbonne(nom, ava){
+  pulseRegle('rAbo');
   S.briques++; ajouteBrique(false, nom); repousse(2); points(nom, PTS.abo); defiAjoute(30);
   anim.joie = 1.6; sonBrique();
   confettis(40, 0, 3, -3, [0xff2d6f,0xff7a3d,0xffffff]);
@@ -679,6 +698,7 @@ function onAbonne(nom, ava){
   majHud();
 }
 function onCadeau(nom, cadeau, diamants, ava){
+  pulseRegle('rCad');
   points(nom, diamants*PTS.diamant); defiAjoute(diamants*10);
   const recul = Math.min(60, 4 + diamants*1.5); direCadeau(cadeau, diamants);
   repousse(recul); anim.saut = 1; anim.joie = 2;
@@ -697,6 +717,7 @@ function onCadeau(nom, cadeau, diamants, ava){
   majHud(); sauve();
 }
 function onLikes(nom, n){
+  pulseRegle('rLike');
   S.likes += n; repousse(0.12*n); lanceCoeurs(n); points(nom, n*PTS.like); defiAjoute(n);
   if (S.likes >= LIKE_OBJ){ S.likes -= LIKE_OBJ; repousse(20); lanceCoeurs(40); dire('likes', true); popup('info', '❤️ 500 LIKES !', '🌊 SUPER RECUL : la vague recule de 20 m !'); sonCadeau(); secousse = .6; }
   majHud(); sauve();
@@ -704,7 +725,7 @@ function onLikes(nom, n){
 const dernierChat = new Map(), dernierPartage = new Map();
 function onChat(nom, id){                       // chaque commentaire pousse la vague (anti-spam : 1 fois / 4 s par personne)
   const now = performance.now(); if (now - (dernierChat.get(id)||0) < 4000) return; dernierChat.set(id, now);
-  repousse(0.5); points(nom, PTS.chat); defiAjoute(5); lanceNom(nom); majHud();
+  pulseRegle('rChat'); repousse(0.5); points(nom, PTS.chat); defiAjoute(5); lanceNom(nom); majHud();
 }
 function onPartage(nom, id){
   const now = performance.now(); if (now - (dernierPartage.get(id)||0) < 8000) return; dernierPartage.set(id, now);
@@ -818,7 +839,6 @@ if (P.has('demo')) {
   setInterval(()=>{ const r = Math.random(); traite('gift', r<.6 ? { nickname: au(PSEUDOS), giftName:'Rose', diamondCount:1 } : r<.9 ? { nickname: au(PSEUDOS), giftName:'Donut', diamondCount:30 } : { nickname: au(PSEUDOS), giftName:'Lion', diamondCount:500 }); }, 7000);
 }
 
-const REGLES = [['abo','➕ ABONNE-TOI = 🧱 TON NOM GRAVÉ'],['like','❤️ TAPE L\'ÉCRAN = 🌊 RECUL'],['chat','💬 COMMENTE = 🌊 RECUL'],['cad','🎁 CADEAU = 🌊 ELLE RECULE'],['abo','➕ 1 ABONNÉ = 1 BRIQUE 🧱'],['cad','🎁 GROS CADEAU = 💥 MÉGA DIGUE'],['part','🔁 PARTAGE = 🌊 -3 m'],['chat','🏆 TOUT COMPTE POUR LE TOP 3']];
 // ---------- sauvegarde (localStorage) : digue, niveau, abos, top… gardés 6 h. ?reset pour repartir de zéro ----------
 const CLE = 'tsunami-live-v1', PERSIST = !P.has('demo') && !P.has('nosave');
 let sauveT = 0;
@@ -859,7 +879,7 @@ function qualiteAuto(now, dt){
 }
 
 // ---------- boucle ----------
-let t0 = performance.now(), tPrec = t0, prochainEclair = 4, eclairE = 0, dtMoy = 16;
+let t0 = performance.now(), tPrec = t0, prochainEclair = 4, eclairE = 0, dtMoy = 16, camK = 0;
 dessineHud();
 function boucle(now){
   const t = (now - t0)/1000, dtBrut = now - tPrec, dt = Math.min(.05, dtBrut/1000); tPrec = now; dtMoy += (dtBrut - dtMoy)*.05;
@@ -898,7 +918,6 @@ function boucle(now){
   { const o = (Math.round(proche*0.9*50)/50).toString(); if (_hc.vig !== o){ _hc.vig = o; $('vignette').style.opacity = o; } }
   { const v = S.dist < 15 && !D.actif ? 'block' : 'none'; if (_hc.dan !== v){ _hc.dan = v; $('danger').style.display = v; } }
   { const v = S.dist < 15 ? 'hidden' : 'visible'; if (_hc.reg !== v){ _hc.reg = v; $('regles').style.visibility = v; } }
-  if (Math.floor(t/3.5) !== Math.floor((t-dt)/3.5)){ const R = REGLES[Math.max(0, Math.floor(t/3.5)) % REGLES.length]; const r = $('regle'); r.className = 'regle ombre '+R[0]; r.textContent = R[1]; }
   if (S.dist < 15 && Math.floor(t/1.1) !== Math.floor((t-dt)/1.1)) sonSirene();
   if (S.dist < 15 && S.dist > 2) dire('danger', false, 11000);
   secousse = Math.max(secousse, proche*.45);
@@ -934,8 +953,12 @@ function boucle(now){
   // caméra
   secousse = Math.max(0, secousse - dt*1.8);
   const s = secousse*secousse*.35;
-  cam.position.set(CAM[0] + Math.sin(t*.25)*.5 + (Math.random()-.5)*s, CAM[1] + Math.sin(t*.4)*.1 + (Math.random()-.5)*s, CAM[2]);
-  cam.lookAt(CAM[3], CAM[4], CAM[5]);
+  // quand la vague approche, la caméra recule et lève les yeux pour qu'on la voie arriver
+  camK += (Math.max(0, Math.min(1, 1 - (S.dist - 3)/27)) - camK) * Math.min(1, dt*1.2);
+  const ck = camK*camK*(3 - 2*camK);
+  cam.position.set(CAM[0] + Math.sin(t*.25)*.5 + (Math.random()-.5)*s, CAM[1] + ck*1.2 + Math.sin(t*.4)*.1 + (Math.random()-.5)*s, CAM[2] + ck*4);
+  cam.lookAt(CAM[3], CAM[4] + ck*5, CAM[5]);
+  if (Math.abs(cam.fov - (CAM[6] + ck*6)) > .01){ cam.fov = CAM[6] + ck*6; cam.updateProjectionMatrix(); }
   qualiteAuto(now, dt);
   if (composer && qualite < 1) composer.render(); else rendu.render(scene, cam);
   requestAnimationFrame(boucle);
