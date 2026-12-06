@@ -397,7 +397,7 @@ function audio(){
   if (!AC) try { AC = new AudioContext(); master = AC.createGain(); master.gain.value = .55; master.connect(AC.destination);
     bruitBuf = AC.createBuffer(1, AC.sampleRate*2, AC.sampleRate); const d = bruitBuf.getChannelData(0); let b = 0;
     for (let i=0;i<d.length;i++){ b = (b + .02*(Math.random()*2-1))/1.02; d[i] = b*3.5; }   // bruit brun (pluie/mer)
-    ambiance(); chargeVoix(); } catch(e){}
+    ambiance(); chargeVoix(); musiqueInit(); } catch(e){}
   if (AC && AC.state === 'suspended') AC.resume(); return AC;
 }
 function ambiance(){ // pluie + ressac en fond, très léger
@@ -496,6 +496,45 @@ setInterval(() => { if (!vParle && performance.now() - vDerniereFois > 60000) di
 // au démarrage : une première phrase
 setTimeout(() => audio(), 800);
 setTimeout(() => dire(15), 5000);
+
+// ---------- musique (composée en direct, monte quand la vague approche) ----------
+const MUSIQUE = !P.has('nomusique');
+let musG = null, percG = null, musT = 0, musPas = 0;
+const PAS = 60/92/2;                                        // croches à 92 bpm
+const ACC = [[57,60,64],[53,57,60],[48,52,55],[55,59,62]];   // La m – Fa – Do – Sol
+const mf = m => 440*Math.pow(2,(m-69)/12);
+function musiqueInit(){
+  if (!MUSIQUE || !AC || musG) return;
+  musG = AC.createGain(); musG.gain.value = 0; musG.connect(master); musG.gain.setTargetAtTime(.55, AC.currentTime, 2.5);
+  percG = AC.createGain(); percG.gain.value = 0; percG.connect(musG);
+  musT = AC.currentTime + .3; setInterval(planifie, 100);
+}
+function env(g, t, a, v, d){ g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t+a); g.gain.exponentialRampToValueAtTime(.0001, t+a+d); }
+function pad(f, t, d){ const g = AC.createGain(), lp = AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value = 900;
+  [0,-6,6].forEach(c => { const o = AC.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = c; o.connect(lp); o.start(t); o.stop(t+d+.5); });
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.03, t+1.2); g.gain.setValueAtTime(.03, t+d-.6); g.gain.linearRampToValueAtTime(0, t+d+.4);
+  lp.connect(g).connect(musG); }
+function pluck(f, t, v){ const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = f; env(g, t, .005, v, .45); o.connect(g).connect(musG); o.start(t); o.stop(t+.5); }
+function basse(f, t, d){ const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f; env(g, t, .02, .14, d); o.connect(g).connect(musG); o.start(t); o.stop(t+d+.1); }
+function kick(t){ const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t+.14); env(g, t, .003, .55, .28); o.connect(g).connect(percG); o.start(t); o.stop(t+.35); }
+function bruit(t, type, f, v, d){ const s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = bruitBuf; fl.type = type; fl.frequency.value = f; env(g, t, .002, v, d); s.connect(fl).connect(g).connect(percG); s.start(t, Math.random()); s.stop(t+d+.05); }
+function planifie(){
+  if (!AC || AC.state !== 'running') return;
+  const proche = Math.max(0, Math.min(1, 1 - S.dist/45)), panique = S.dist < 15;
+  percG.gain.setTargetAtTime(.12 + proche*.88, AC.currentTime, .6);
+  while (musT < AC.currentTime + .4){
+    const p = musPas, acc = ACC[Math.floor(p/16) % 4], t = musT;
+    if (p%16 === 0) acc.forEach(m => pad(mf(m-12), t, PAS*16));
+    if (p%8 === 0) basse(mf(acc[0]-24), t, PAS*(panique ? 2 : 7));
+    if (panique && p%2 === 0 && p%8 !== 0) basse(mf(acc[0]-24), t, PAS*1.5);
+    if (p%2 === 0) pluck(mf(acc[(p/2)%3] + 12 + (p%8 === 6 ? 12 : 0)), t, .045);
+    if (p%4 === 0) kick(t);
+    if (p%8 === 4) bruit(t, 'bandpass', 1800, .22, .14);
+    bruit(t, 'highpass', 7000, p%2 ? .025 : .05, .035);
+    if (panique) bruit(t + PAS/2, 'highpass', 7000, .03, .03);
+    musPas++; musT += PAS;
+  }
+}
 
 // ---------- règles du jeu ----------
 function repousse(m){ S.dist = Math.min(95, S.dist + m); }
